@@ -1,0 +1,22 @@
+---
+import { INDICADORES } from '@/data/indicadores';
+const ano = new Date().getFullYear();
+---
+
+<footer>
+  <div class="container">
+    <p class="aviso">
+      <strong>Aviso:</strong> o HowToInvest tem finalidade exclusivamente educativa. Nada aqui é recomendação de
+      investimento. Rentabilidade passada não garante rentabilidade futura. Regras de impostos e produtos podem mudar —
+      confira sempre as fontes oficiais e, se precisar, procure um profissional certificado.
+    </p>
+    <p class="texto-suave">
+      <a href="/sobre">Sobre e metodologia</a> · Conteúdo revisado em {INDICADORES.atualizadoEm.split('-').reverse().join('/')} · © {ano} HowToInvest
+    </p>
+  </div>
+</footer>
+
+<style>
+  footer { border-top: 1px solid var(--cor-borda); background: var(--cor-superficie); padding-block: 1.5rem; font-size: 0.9rem; }
+  .aviso { max-width: 56rem; }
+</style>

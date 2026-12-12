@@ -1,0 +1,89 @@
+---
+import Base from '@/layouts/Base.astro';
+import { PERGUNTAS, ALOCACAO_SUGERIDA } from '@/lib/perfil';
+import { PERFIS } from '@/lib/taxonomia';
+---
+
+<Base titulo="Descubra seu perfil de investidor" descricao="Questionário rápido para descobrir se você é investidor conservador, moderado ou arrojado.">
+  <h1>Descubra seu perfil de investidor</h1>
+  <p class="lead">Seis perguntas rápidas. As respostas ficam só no seu navegador.</p>
+
+  <form id="quiz" class="estreito">
+    {PERGUNTAS.map((p, i) => (
+      <fieldset class="cartao">
+        <legend>{i + 1}. {p.texto}</legend>
+        {p.opcoes.map((o, j) => (
+          <label class="opcao">
+            <input type="radio" name={p.id} value={o.pontos} required={j === 0} />
+            {o.texto}
+          </label>
+        ))}
+      </fieldset>
+    ))}
+    <button class="botao" type="submit">Ver meu perfil</button>
+  </form>
+
+  <section id="resultado" class="estreito" hidden tabindex="-1" aria-live="polite">
+    {Object.entries(PERFIS).map(([id, perfil]) => (
+      <div class="cartao perfil" data-perfil={id} hidden>
+        <p class="texto-suave">Seu perfil é</p>
+        <h2>{perfil.nome}</h2>
+        <p>{perfil.descricao}</p>
+        <h3>Exemplo didático de carteira</h3>
+        <ul class="alocacao">
+          {ALOCACAO_SUGERIDA[id as keyof typeof ALOCACAO_SUGERIDA].map((a) => (
+            <li>
+              <span>{a.classe}</span>
+              <span class="barra" style={`--p:${a.percentual}%`}><span>{a.percentual}%</span></span>
+            </li>
+          ))}
+        </ul>
+        <p class="texto-suave">
+          Antes de qualquer alocação, monte sua <a href="/guias/reserva-de-emergencia">reserva de emergência</a>. Este é um
+          exemplo educativo, não uma recomendação. Sua corretora fará a análise oficial de perfil (suitability).
+        </p>
+      </div>
+    ))}
+    <button class="botao secundario" type="button" id="refazer">Refazer o teste</button>
+  </section>
+</Base>
+
+<script>
+  import { classificarPerfil } from '@/lib/perfil';
+
+  const form = document.querySelector<HTMLFormElement>('#quiz')!;
+  const resultado = document.querySelector<HTMLElement>('#resultado')!;
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pontos = [...new FormData(form).values()].reduce<number>((s, v) => s + Number(v), 0);
+    const perfil = classificarPerfil(pontos);
+    resultado.querySelectorAll<HTMLElement>('[data-perfil]').forEach((el) => (el.hidden = el.dataset.perfil !== perfil));
+    form.hidden = true;
+    resultado.hidden = false;
+    resultado.focus();
+  });
+
+  document.querySelector('#refazer')!.addEventListener('click', () => {
+    form.reset();
+    resultado.hidden = true;
+    form.hidden = false;
+    form.querySelector('input')?.focus();
+  });
+</script>
+
+<style>
+  form { display: grid; gap: 1rem; margin-top: 1.5rem; }
+  fieldset { margin: 0; }
+  legend { font-weight: 700; padding: 0 0.25rem; float: left; width: 100%; margin-bottom: 0.5rem; }
+  .opcao { display: flex; gap: 0.6rem; align-items: center; font-weight: 400; padding: 0.35rem 0; clear: both; cursor: pointer; }
+  .opcao input { width: auto; }
+  form .botao { justify-self: start; }
+  .perfil h2 { margin-top: 0; color: var(--cor-primaria); }
+  .alocacao { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+  .alocacao li { display: grid; gap: 0.25rem; }
+  .barra { display: block; background: var(--cor-fundo); border-radius: 6px; overflow: hidden; }
+  .barra span { display: block; width: var(--p); background: var(--cor-primaria); color: #fff; font-size: 0.8rem; font-weight: 700; padding: 0.1rem 0.5rem; min-width: 3rem; }
+  #resultado { margin-top: 1.5rem; display: grid; gap: 1rem; }
+  #resultado[hidden], .perfil[hidden] { display: none; }
+</style>

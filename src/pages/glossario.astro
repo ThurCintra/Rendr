@@ -1,0 +1,51 @@
+---
+import Base from '@/layouts/Base.astro';
+import { GLOSSARIO } from '@/data/glossario';
+
+const termos = [...GLOSSARIO].sort((a, b) => a.termo.localeCompare(b.termo, 'pt-BR'));
+const slug = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+---
+
+<Base titulo="Glossário" descricao="Glossário de termos de investimento: CDI, Selic, FGC, IPCA, come-cotas e mais.">
+  <h1>Glossário</h1>
+  <p class="lead">Os termos do mercado financeiro explicados em português claro.</p>
+  <div class="estreito">
+    <label for="busca">Buscar termo</label>
+    <input id="busca" type="search" placeholder="Ex.: CDI, liquidez, FGC" autocomplete="off" />
+    <dl id="termos">
+      {termos.map((t) => (
+        <div class="termo" id={slug(t.termo)}>
+          <dt>{t.termo}</dt>
+          <dd>{t.definicao}</dd>
+        </div>
+      ))}
+    </dl>
+    <p id="nada" hidden>Nenhum termo encontrado.</p>
+  </div>
+</Base>
+
+<script>
+  const busca = document.querySelector<HTMLInputElement>('#busca')!;
+  const itens = [...document.querySelectorAll<HTMLElement>('#termos .termo')];
+  const nada = document.querySelector<HTMLElement>('#nada')!;
+  const normalizar = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  busca.addEventListener('input', () => {
+    const q = normalizar(busca.value.trim());
+    let n = 0;
+    for (const item of itens) {
+      const ok = !q || normalizar(item.textContent ?? '').includes(q);
+      item.hidden = !ok;
+      if (ok) n++;
+    }
+    nada.hidden = n > 0;
+  });
+</script>
+
+<style>
+  dl { margin-top: 1.5rem; }
+  .termo { padding-block: 0.75rem; border-bottom: 1px solid var(--cor-borda); }
+  .termo[hidden] { display: none; }
+  .termo:target { background: var(--cor-primaria-suave); }
+  dt { font-weight: 700; }
+  dd { margin: 0.2rem 0 0; color: var(--cor-texto-suave); }
+</style>

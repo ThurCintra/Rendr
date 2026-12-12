@@ -1,0 +1,81 @@
+---
+import Base from '@/layouts/Base.astro';
+import CartaoInvestimento from '@/components/CartaoInvestimento.astro';
+import { investimentosOrdenados, guiasOrdenados } from '@/lib/conteudo';
+import { CATEGORIAS } from '@/lib/taxonomia';
+
+const investimentos = await investimentosOrdenados();
+const destaques = ['tesouro-selic', 'cdb', 'tesouro-ipca', 'etfs', 'fiis', 'acoes']
+  .map((id) => investimentos.find((i) => i.id === id))
+  .filter((i) => i !== undefined);
+const guias = (await guiasOrdenados()).slice(0, 3);
+const contagem = Object.fromEntries(
+  Object.keys(CATEGORIAS).map((c) => [c, investimentos.filter((i) => i.data.categoria === c).length]),
+);
+---
+
+<Base titulo="Início">
+  <section class="hero">
+    <h1>Aprenda a investir no Brasil, sem complicação.</h1>
+    <p class="lead">
+      Entenda como funciona cada investimento — do Tesouro Selic às ações —, quanto risco ele tem, se é de curto ou longo
+      prazo, quanto de imposto você paga e se vale a pena para o seu objetivo.
+    </p>
+    <div class="acoes">
+      <a class="botao" href="/guias/primeiros-passos">Comece por aqui</a>
+      <a class="botao secundario" href="/perfil">Descubra seu perfil</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Por onde começar</h2>
+    <ol class="passos">
+      <li class="cartao"><strong>1. Reserva de emergência</strong><p>Guarde de 3 a 6 meses de gastos em algo seguro e com liquidez diária.</p><a href="/guias/reserva-de-emergencia">Ver guia</a></li>
+      <li class="cartao"><strong>2. Seu perfil</strong><p>Responda 6 perguntas e veja quanto risco faz sentido para você.</p><a href="/perfil">Fazer o teste</a></li>
+      <li class="cartao"><strong>3. Escolha os investimentos</strong><p>Compare risco, prazo, liquidez e impostos lado a lado.</p><a href="/comparar">Comparar</a></li>
+      <li class="cartao"><strong>4. Simule</strong><p>Veja quanto seu dinheiro pode render com juros compostos.</p><a href="/simuladores">Simular</a></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Investimentos mais procurados</h2>
+    <div class="grade">
+      {destaques.map((i) => <CartaoInvestimento investimento={i} />)}
+    </div>
+    <p><a href="/investimentos">Ver todos os {investimentos.length} investimentos →</a></p>
+  </section>
+
+  <section>
+    <h2>Tipos de investimento</h2>
+    <div class="grade">
+      {Object.entries(CATEGORIAS).map(([id, c]) => (
+        <a class="cartao categoria" href={`/investimentos?categoria=${id}`}>
+          <strong>{c.nome}</strong>
+          <span class="texto-suave">{c.descricao}</span>
+          <span class="texto-suave">{contagem[id]} {contagem[id] === 1 ? 'investimento' : 'investimentos'}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2>Guias</h2>
+    <div class="grade">
+      {guias.map((g) => (
+        <a class="cartao categoria" href={`/guias/${g.id}`}>
+          <strong>{g.data.titulo}</strong>
+          <span class="texto-suave">{g.data.resumo}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: 2rem 1rem; }
+  .acoes { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  .passos { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+  .passos p { margin: 0.4rem 0; color: var(--cor-texto-suave); font-size: 0.95rem; }
+  .categoria { display: flex; flex-direction: column; gap: 0.35rem; text-decoration: none; color: var(--cor-texto); }
+  .categoria:hover { border-color: var(--cor-primaria); }
+</style>

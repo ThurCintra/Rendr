@@ -1,0 +1,27 @@
+---
+import Base from '@/layouts/Base.astro';
+import SimuladorJurosCompostos from '@/components/SimuladorJurosCompostos.astro';
+import ComparadorRendaFixa from '@/components/ComparadorRendaFixa.astro';
+import { INDICADORES } from '@/data/indicadores';
+---
+
+<Base titulo="Simuladores" descricao="Simule juros compostos e compare poupança, Tesouro Selic, CDB e LCI/LCA com IR descontado.">
+  <h1>Simuladores</h1>
+  <p class="lead">Brinque com os números para entender o efeito do tempo, da taxa e dos impostos.</p>
+  {INDICADORES.ilustrativo && (
+    <blockquote>
+      <p>
+        <strong>Atenção:</strong> as taxas iniciais são ilustrativas. Substitua pela Selic, CDI e inflação atuais
+        (consulte o <a href="https://www.bcb.gov.br/controleinflacao/taxaselic" rel="noopener">Banco Central</a>).
+      </p>
+    </blockquote>
+  )}
+  <div class="pilha">
+    <SimuladorJurosCompostos />
+    <ComparadorRendaFixa />
+  </div>
+</Base>
+
+<style>
+  .pilha { display: grid; gap: 2rem; margin-top: 1.5rem; }
+</style>

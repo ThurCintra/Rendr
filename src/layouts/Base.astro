@@ -1,0 +1,42 @@
+---
+import '@/styles/global.css';
+import Cabecalho from '@/components/Cabecalho.astro';
+import Rodape from '@/components/Rodape.astro';
+
+interface Props {
+  titulo: string;
+  descricao?: string;
+}
+
+const { titulo, descricao = 'Aprenda a investir no Brasil: tipos de investimento, riscos, prazos, impostos e simuladores gratuitos.' } = Astro.props;
+const tituloCompleto = titulo === 'Início' ? 'HowToInvest — aprenda a investir no Brasil' : `${titulo} | HowToInvest`;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={canonica} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <a class="sr-only" href="#conteudo">Pular para o conteúdo</a>
+    <Cabecalho />
+    <main id="conteudo" class="container">
+      <slot />
+    </main>
+    <Rodape />
+  </body>
+</html>
+
+<style>
+  main { padding-block: 2rem 4rem; min-height: 70vh; }
+</style>

@@ -1,0 +1,18 @@
+---
+import { RISCOS, type Risco } from '@/lib/taxonomia';
+interface Props { risco: Risco }
+const { risco } = Astro.props;
+const info = RISCOS[risco];
+---
+
+<span class:list={['selo', `risco-${risco}`]} title={info.nome}>
+  <span aria-hidden="true">{'●'.repeat(info.nivel)}{'○'.repeat(3 - info.nivel)}</span>
+  {info.nome}
+</span>
+
+<style>
+  .selo { display: inline-flex; gap: 0.35rem; align-items: center; font-size: 0.8rem; font-weight: 600; padding: 0.15rem 0.6rem; border-radius: 999px; white-space: nowrap; }
+  .risco-baixo { color: var(--cor-risco-baixo); background: var(--cor-risco-baixo-fundo); }
+  .risco-medio { color: var(--cor-risco-medio); background: var(--cor-risco-medio-fundo); }
+  .risco-alto { color: var(--cor-risco-alto); background: var(--cor-risco-alto-fundo); }
+</style>

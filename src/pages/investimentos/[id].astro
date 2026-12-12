@@ -1,0 +1,101 @@
+---
+import { getEntries, render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import SeloRisco from '@/components/SeloRisco.astro';
+import Etiqueta from '@/components/Etiqueta.astro';
+import CartaoInvestimento from '@/components/CartaoInvestimento.astro';
+import { investimentosOrdenados } from '@/lib/conteudo';
+import { CATEGORIAS, LIQUIDEZ, PRAZOS } from '@/lib/taxonomia';
+import { formatarData } from '@/lib/formatar';
+
+export async function getStaticPaths() {
+  const investimentos = await investimentosOrdenados();
+  return investimentos.map((investimento) => ({ params: { id: investimento.id }, props: { investimento } }));
+}
+
+const { investimento } = Astro.props;
+const d = investimento.data;
+const { Content } = await render(investimento);
+const relacionados = await getEntries(d.relacionados);
+
+const ficha = [
+  ['Categoria', CATEGORIAS[d.categoria].nome],
+  ['Prazo indicado', d.prazos.map((p) => `${PRAZOS[p].nome} (${PRAZOS[p].descricao})`).join(' · ')],
+  ['Liquidez', `${LIQUIDEZ[d.liquidez].nome} — ${d.liquidezDetalhe}`],
+  ['Como rende', d.rentabilidade],
+  ['Garantia', d.garantia],
+  ['Imposto de Renda', d.tributacao],
+  ['Investimento mínimo', d.investimentoMinimo],
+];
+---
+
+<Base titulo={d.nome} descricao={d.resumo}>
+  <nav class="trilha texto-suave" aria-label="Trilha"><a href="/investimentos">Investimentos</a> › {CATEGORIAS[d.categoria].nome}</nav>
+  <h1>{d.nome}</h1>
+  <p class="lead">{d.resumo}</p>
+  <div class="selos">
+    <SeloRisco risco={d.risco} />
+    {d.prazos.map((p) => <Etiqueta>{PRAZOS[p].nome}</Etiqueta>)}
+    {d.fgc && <Etiqueta destaque>Garantia do FGC</Etiqueta>}
+    {d.isentoIR && <Etiqueta destaque>Isento de IR</Etiqueta>}
+  </div>
+
+  <div class="layout">
+    <div>
+      <section class="cartao veredito" aria-labelledby="vale">
+        <h2 id="vale">Vale a pena?</h2>
+        <p>{d.valeAPena}</p>
+      </section>
+
+      <div class="conteudo-md estreito">
+        <Content />
+      </div>
+
+      <div class="pros-contras">
+        <section>
+          <h2>Vantagens</h2>
+          <ul>{d.vantagens.map((v) => <li>{v}</li>)}</ul>
+        </section>
+        <section>
+          <h2>Desvantagens</h2>
+          <ul>{d.desvantagens.map((v) => <li>{v}</li>)}</ul>
+        </section>
+      </div>
+
+      <section>
+        <h2>Para quem é indicado</h2>
+        <ul>{d.paraQuem.map((p) => <li>{p}</li>)}</ul>
+      </section>
+    </div>
+
+    <aside class="cartao ficha" aria-label="Ficha técnica">
+      <h2>Ficha rápida</h2>
+      <dl>
+        {ficha.map(([t, v]) => (<><dt>{t}</dt><dd>{v}</dd></>))}
+      </dl>
+      <p class="texto-suave atualizado">Revisado em {formatarData(d.atualizadoEm)}</p>
+    </aside>
+  </div>
+
+  {relacionados.length > 0 && (
+    <section>
+      <h2>Compare também</h2>
+      <div class="grade">{relacionados.map((r) => <CartaoInvestimento investimento={r} />)}</div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .trilha { font-size: 0.9rem; margin-bottom: 0.5rem; }
+  .selos { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.5rem; }
+  .layout { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .ficha { order: -1; } }
+  .veredito { border-left: 5px solid var(--cor-primaria); }
+  .veredito h2 { margin-top: 0; font-size: 1.2rem; }
+  .ficha { position: sticky; top: 1rem; font-size: 0.92rem; }
+  .ficha h2 { margin-top: 0; font-size: 1.1rem; }
+  dt { font-weight: 600; margin-top: 0.75rem; }
+  dd { margin: 0.15rem 0 0; color: var(--cor-texto-suave); }
+  .atualizado { font-size: 0.8rem; margin-top: 1rem; }
+  .pros-contras { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+</style>

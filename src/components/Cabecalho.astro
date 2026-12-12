@@ -1,0 +1,37 @@
+---
+const links = [
+  { href: '/investimentos', texto: 'Investimentos' },
+  { href: '/comparar', texto: 'Comparar' },
+  { href: '/simuladores', texto: 'Simuladores' },
+  { href: '/perfil', texto: 'Seu perfil' },
+  { href: '/guias', texto: 'Guias' },
+  { href: '/glossario', texto: 'Glossário' },
+];
+const atual = Astro.url.pathname.replace(/\/$/, '');
+---
+
+<header>
+  <div class="container barra">
+    <a class="marca" href="/">How<span>To</span>Invest</a>
+    <nav aria-label="Principal">
+      <ul>
+        {links.map((l) => (
+          <li>
+            <a href={l.href} aria-current={atual.startsWith(l.href) ? 'page' : undefined}>{l.texto}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  header { background: var(--cor-superficie); border-bottom: 1px solid var(--cor-borda); }
+  .barra { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 0.85rem; }
+  .marca { font-weight: 800; font-size: 1.25rem; text-decoration: none; color: var(--cor-texto); }
+  .marca span { color: var(--cor-primaria); }
+  ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; list-style: none; margin: 0; padding: 0; }
+  nav a { text-decoration: none; color: var(--cor-texto-suave); font-weight: 500; }
+  nav a:hover, nav a[aria-current='page'] { color: var(--cor-primaria); }
+  nav a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; }
+</style>

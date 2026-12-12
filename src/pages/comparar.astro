@@ -1,0 +1,85 @@
+---
+import Base from '@/layouts/Base.astro';
+import SeloRisco from '@/components/SeloRisco.astro';
+import { investimentosOrdenados } from '@/lib/conteudo';
+import { CATEGORIAS, LIQUIDEZ, PRAZOS } from '@/lib/taxonomia';
+
+const investimentos = await investimentosOrdenados();
+---
+
+<Base titulo="Comparar investimentos" descricao="Tabela comparativa dos investimentos no Brasil: risco, prazo, liquidez, garantia e Imposto de Renda.">
+  <h1>Comparar investimentos</h1>
+  <p class="lead">Todos os investimentos lado a lado. Marque alguns para ver só a comparação entre eles.</p>
+
+  <div class="controles">
+    <button type="button" class="botao secundario" id="limpar">Mostrar todos</button>
+    <span class="texto-suave" id="status" aria-live="polite"></span>
+  </div>
+
+  <div class="tabela-rolavel cartao">
+    <table id="tabela">
+      <caption class="sr-only">Comparação entre investimentos</caption>
+      <thead>
+        <tr>
+          <th scope="col"><span class="sr-only">Selecionar</span></th>
+          <th scope="col">Investimento</th>
+          <th scope="col">Risco</th>
+          <th scope="col">Prazo</th>
+          <th scope="col">Liquidez</th>
+          <th scope="col">FGC</th>
+          <th scope="col">IR</th>
+          <th scope="col">Vale a pena?</th>
+        </tr>
+      </thead>
+      <tbody>
+        {investimentos.map((i) => (
+          <tr data-id={i.id}>
+            <td><input type="checkbox" aria-label={`Selecionar ${i.data.nome}`} value={i.id} /></td>
+            <th scope="row">
+              <a href={`/investimentos/${i.id}`}>{i.data.nome}</a>
+              <div class="texto-suave pequeno">{CATEGORIAS[i.data.categoria].nome}</div>
+            </th>
+            <td><SeloRisco risco={i.data.risco} /></td>
+            <td>{i.data.prazos.map((p) => PRAZOS[p].nome.replace(' prazo', '')).join(', ')}</td>
+            <td>{LIQUIDEZ[i.data.liquidez].nome}</td>
+            <td>{i.data.fgc ? 'Sim' : 'Não'}</td>
+            <td>{i.data.isentoIR ? 'Isento' : 'Tributado'}</td>
+            <td class="pequeno">{i.data.valeAPena}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Base>
+
+<script>
+  const linhas = [...document.querySelectorAll<HTMLTableRowElement>('#tabela tbody tr')];
+  const caixas = [...document.querySelectorAll<HTMLInputElement>('#tabela tbody input[type=checkbox]')];
+  const status = document.querySelector('#status')!;
+  const somenteSelecionados = { ativo: false };
+
+  function atualizar() {
+    const marcados = caixas.filter((c) => c.checked).map((c) => c.value);
+    somenteSelecionados.ativo = marcados.length >= 2;
+    for (const l of linhas) l.hidden = somenteSelecionados.ativo && !marcados.includes(l.dataset.id!);
+    status.textContent = somenteSelecionados.ativo
+      ? `Comparando ${marcados.length} investimentos`
+      : marcados.length === 1
+        ? 'Marque pelo menos mais um para comparar'
+        : '';
+  }
+
+  caixas.forEach((c) => c.addEventListener('change', atualizar));
+  document.querySelector('#limpar')!.addEventListener('click', () => {
+    caixas.forEach((c) => (c.checked = false));
+    atualizar();
+  });
+</script>
+
+<style>
+  .controles { display: flex; align-items: center; gap: 1rem; margin-block: 1rem; }
+  .pequeno { font-size: 0.85rem; font-weight: 400; }
+  table { min-width: 56rem; }
+  td:first-child input { width: auto; }
+  tr[hidden] { display: none; }
+</style>

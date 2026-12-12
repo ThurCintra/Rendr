@@ -1,0 +1,107 @@
+---
+import { INDICADORES } from '@/data/indicadores';
+const taxaPadrao = (INDICADORES.cdi * 100).toFixed(2).replace('.', ',');
+const ipcaPadrao = (INDICADORES.ipca * 100).toFixed(2).replace('.', ',');
+---
+
+<section class="cartao simulador" aria-labelledby="jc-titulo">
+  <h2 id="jc-titulo">Juros compostos</h2>
+  <p class="texto-suave">Veja como aportes mensais e o tempo fazem o dinheiro crescer. Valores antes de impostos e taxas.</p>
+  <form id="jc-form" class="campos">
+    <div><label for="jc-inicial">Valor inicial (R$)</label><input id="jc-inicial" name="inicial" inputmode="decimal" value="1.000" /></div>
+    <div><label for="jc-mensal">Aporte mensal (R$)</label><input id="jc-mensal" name="mensal" inputmode="decimal" value="500" /></div>
+    <div><label for="jc-taxa">Rentabilidade (% ao ano)</label><input id="jc-taxa" name="taxa" inputmode="decimal" value={taxaPadrao} /></div>
+    <div><label for="jc-anos">Prazo (anos)</label><input id="jc-anos" name="anos" type="number" min="1" max="60" value="10" /></div>
+    <div><label for="jc-ipca">Inflação estimada (% ao ano)</label><input id="jc-ipca" name="ipca" inputmode="decimal" value={ipcaPadrao} /></div>
+  </form>
+
+  <div class="resultados" aria-live="polite">
+    <div><span>Total investido</span><strong id="jc-investido">—</strong></div>
+    <div><span>Juros ganhos</span><strong id="jc-juros">—</strong></div>
+    <div class="principal"><span>Valor final</span><strong id="jc-final">—</strong></div>
+    <div><span>Em dinheiro de hoje</span><strong id="jc-real">—</strong></div>
+  </div>
+
+  <figure>
+    <svg id="jc-grafico" viewBox="0 0 640 260" role="img" aria-labelledby="jc-grafico-desc"></svg>
+    <figcaption id="jc-grafico-desc" class="texto-suave">
+      <span class="legenda saldo"></span> Saldo acumulado &nbsp; <span class="legenda investido"></span> Total investido
+    </figcaption>
+  </figure>
+</section>
+
+<script>
+  import { jurosCompostos, taxaReal } from '@/lib/simulador';
+  import { formatarMoeda, lerNumero } from '@/lib/formatar';
+
+  const form = document.querySelector<HTMLFormElement>('#jc-form')!;
+  const svg = document.querySelector<SVGSVGElement>('#jc-grafico')!;
+  const el = (id: string) => document.querySelector<HTMLElement>(id)!;
+
+  function caminho(pontos: [number, number][]) {
+    return pontos.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  }
+
+  function desenhar(serie: { mes: number; investido: number; saldo: number }[]) {
+    const L = 640, A = 260, m = { e: 8, d: 8, t: 12, b: 24 };
+    const max = Math.max(...serie.map((p) => p.saldo), 1);
+    const x = (mes: number) => m.e + (mes / Math.max(serie.length - 1, 1)) * (L - m.e - m.d);
+    const y = (v: number) => A - m.b - (v / max) * (A - m.t - m.b);
+    const saldo = serie.map((p) => [x(p.mes), y(p.saldo)] as [number, number]);
+    const investido = serie.map((p) => [x(p.mes), y(p.investido)] as [number, number]);
+    const base = `L${x(serie.length - 1)},${y(0)} L${x(0)},${y(0)} Z`;
+    const anos = Math.round((serie.length - 1) / 12);
+    const passo = Math.max(1, Math.ceil(anos / 6));
+    let rotulos = '';
+    for (let a = 0; a <= anos; a += passo) {
+      rotulos += `<text x="${x(a * 12)}" y="${A - 6}" text-anchor="middle">${a}a</text>`;
+    }
+    svg.innerHTML = `
+      <path d="${caminho(saldo)} ${base}" class="area-saldo" />
+      <path d="${caminho(investido)} ${base}" class="area-investido" />
+      <path d="${caminho(saldo)}" class="linha-saldo" />
+      <line x1="${m.e}" x2="${L - m.d}" y1="${y(0)}" y2="${y(0)}" class="eixo" />
+      ${rotulos}`;
+  }
+
+  function calcular() {
+    const d = new FormData(form);
+    const n = (k: string) => lerNumero(String(d.get(k) ?? ''));
+    const anos = Math.min(Math.max(Math.round(n('anos')) || 1, 1), 60);
+    const taxa = n('taxa') / 100;
+    const ipca = (n('ipca') || 0) / 100;
+    if ([n('inicial'), n('mensal'), taxa].some((v) => !Number.isFinite(v))) return;
+    const serie = jurosCompostos({ aporteInicial: n('inicial'), aporteMensal: n('mensal'), taxaAnual: taxa, meses: anos * 12 });
+    const fim = serie.at(-1)!;
+    el('#jc-investido').textContent = formatarMoeda(fim.investido);
+    el('#jc-juros').textContent = formatarMoeda(fim.juros);
+    el('#jc-final').textContent = formatarMoeda(fim.saldo);
+    const real = jurosCompostos({ aporteInicial: n('inicial'), aporteMensal: n('mensal'), taxaAnual: taxaReal(taxa, ipca), meses: anos * 12 }).at(-1)!;
+    el('#jc-real').textContent = formatarMoeda(real.saldo);
+    desenhar(serie);
+  }
+
+  form.addEventListener('input', calcular);
+  calcular();
+</script>
+
+<style>
+  .simulador h2 { margin-top: 0; }
+  .campos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+  .resultados { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); margin-block: 1.5rem; }
+  .resultados div { display: flex; flex-direction: column; padding: 0.75rem; border-radius: 8px; background: var(--cor-fundo); }
+  .resultados span { font-size: 0.85rem; color: var(--cor-texto-suave); }
+  .resultados strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .principal { background: var(--cor-primaria-suave) !important; }
+  .principal strong { color: var(--cor-primaria); }
+  figure { margin: 0; }
+  svg { width: 100%; height: auto; }
+  svg :global(.area-saldo) { fill: var(--cor-primaria-suave); }
+  svg :global(.area-investido) { fill: var(--cor-borda); }
+  svg :global(.linha-saldo) { fill: none; stroke: var(--cor-primaria); stroke-width: 2.5; }
+  svg :global(.eixo) { stroke: var(--cor-texto-suave); }
+  svg :global(text) { fill: var(--cor-texto-suave); font-size: 12px; }
+  .legenda { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 3px; vertical-align: -0.1rem; }
+  .legenda.saldo { background: var(--cor-primaria); }
+  .legenda.investido { background: var(--cor-borda); }
+</style>

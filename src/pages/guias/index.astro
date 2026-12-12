@@ -1,0 +1,27 @@
+---
+import Base from '@/layouts/Base.astro';
+import { guiasOrdenados } from '@/lib/conteudo';
+
+const guias = await guiasOrdenados();
+const niveis = { iniciante: 'Iniciante', intermediario: 'Intermediário', avancado: 'Avançado' } as const;
+---
+
+<Base titulo="Guias" descricao="Guias práticos para começar a investir no Brasil.">
+  <h1>Guias</h1>
+  <p class="lead">Conteúdo passo a passo, do básico ao intermediário.</p>
+  <div class="grade">
+    {guias.map((g) => (
+      <a class="cartao guia" href={`/guias/${g.id}`}>
+        <span class="texto-suave nivel">{niveis[g.data.nivel]}</span>
+        <strong>{g.data.titulo}</strong>
+        <span class="texto-suave">{g.data.resumo}</span>
+      </a>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .guia { display: flex; flex-direction: column; gap: 0.4rem; text-decoration: none; color: var(--cor-texto); }
+  .guia:hover { border-color: var(--cor-primaria); }
+  .nivel { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+</style>

@@ -1,0 +1,94 @@
+---
+import Base from '@/layouts/Base.astro';
+import CartaoInvestimento from '@/components/CartaoInvestimento.astro';
+import { investimentosOrdenados } from '@/lib/conteudo';
+import { CATEGORIAS, PRAZOS, RISCOS } from '@/lib/taxonomia';
+
+const investimentos = await investimentosOrdenados();
+---
+
+<Base titulo="Tipos de investimento" descricao="Todos os tipos de investimento disponíveis no Brasil, com risco, prazo, liquidez e tributação.">
+  <h1>Tipos de investimento</h1>
+  <p class="lead">Filtre por categoria, risco e prazo para encontrar o investimento certo para cada objetivo.</p>
+
+  <form class="filtros cartao" id="filtros" aria-label="Filtrar investimentos">
+    <div>
+      <label for="f-categoria">Categoria</label>
+      <select id="f-categoria" name="categoria">
+        <option value="">Todas</option>
+        {Object.entries(CATEGORIAS).map(([id, c]) => <option value={id}>{c.nome}</option>)}
+      </select>
+    </div>
+    <div>
+      <label for="f-risco">Risco</label>
+      <select id="f-risco" name="risco">
+        <option value="">Todos</option>
+        {Object.entries(RISCOS).map(([id, r]) => <option value={id}>{r.curto}</option>)}
+      </select>
+    </div>
+    <div>
+      <label for="f-prazo">Prazo</label>
+      <select id="f-prazo" name="prazo">
+        <option value="">Todos</option>
+        {Object.entries(PRAZOS).map(([id, p]) => <option value={id}>{p.nome} ({p.descricao})</option>)}
+      </select>
+    </div>
+    <div class="caixas">
+      <label><input type="checkbox" name="fgc" /> Com FGC</label>
+      <label><input type="checkbox" name="isento" /> Isento de IR</label>
+    </div>
+  </form>
+
+  <p id="contagem" class="texto-suave" aria-live="polite">{investimentos.length} investimentos</p>
+
+  <div class="grade" id="lista">
+    {investimentos.map((i) => <CartaoInvestimento investimento={i} />)}
+  </div>
+  <p id="vazio" hidden>Nenhum investimento combina com esses filtros.</p>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#filtros')!;
+  const cartoes = [...document.querySelectorAll<HTMLElement>('#lista > article')];
+  const contagem = document.querySelector('#contagem')!;
+  const vazio = document.querySelector<HTMLElement>('#vazio')!;
+
+  // Permite links como /investimentos?categoria=renda-fixa
+  const params = new URLSearchParams(location.search);
+  for (const nome of ['categoria', 'risco', 'prazo']) {
+    const v = params.get(nome);
+    const campo = form.elements.namedItem(nome) as HTMLSelectElement | null;
+    if (v && campo) campo.value = v;
+  }
+
+  function aplicar() {
+    const dados = new FormData(form);
+    const categoria = dados.get('categoria');
+    const risco = dados.get('risco');
+    const prazo = String(dados.get('prazo') ?? '');
+    let visiveis = 0;
+    for (const c of cartoes) {
+      const ok =
+        (!categoria || c.dataset.categoria === categoria) &&
+        (!risco || c.dataset.risco === risco) &&
+        (!prazo || (c.dataset.prazos ?? '').split(' ').includes(prazo)) &&
+        (!dados.has('fgc') || c.dataset.fgc === 'true') &&
+        (!dados.has('isento') || c.dataset.isento === 'true');
+      c.hidden = !ok;
+      if (ok) visiveis++;
+    }
+    contagem.textContent = `${visiveis} ${visiveis === 1 ? 'investimento' : 'investimentos'}`;
+    vazio.hidden = visiveis > 0;
+  }
+
+  form.addEventListener('change', aplicar);
+  aplicar();
+</script>
+
+<style>
+  .filtros { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); align-items: end; margin-block: 1.5rem 1rem; }
+  .caixas { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .caixas label { display: flex; align-items: center; gap: 0.4rem; font-weight: 500; }
+  .caixas input { width: auto; }
+  article[hidden] { display: none; }
+</style>

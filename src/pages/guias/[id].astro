@@ -1,0 +1,31 @@
+---
+import { render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import { guiasOrdenados } from '@/lib/conteudo';
+import { formatarData } from '@/lib/formatar';
+
+export async function getStaticPaths() {
+  const guias = await guiasOrdenados();
+  return guias.map((guia, i) => ({ params: { id: guia.id }, props: { guia, proximo: guias[i + 1] } }));
+}
+
+const { guia, proximo } = Astro.props;
+const { Content } = await render(guia);
+---
+
+<Base titulo={guia.data.titulo} descricao={guia.data.resumo}>
+  <article class="estreito">
+    <nav class="texto-suave" aria-label="Trilha"><a href="/guias">Guias</a></nav>
+    <h1>{guia.data.titulo}</h1>
+    <p class="lead">{guia.data.resumo}</p>
+    <p class="texto-suave">Revisado em {formatarData(guia.data.atualizadoEm)}</p>
+    <div class="conteudo-md"><Content /></div>
+    {proximo && (
+      <p class="cartao proximo">Próximo guia: <a href={`/guias/${proximo.id}`}>{proximo.data.titulo} →</a></p>
+    )}
+  </article>
+</Base>
+
+<style>
+  .proximo { margin-top: 3rem; }
+</style>

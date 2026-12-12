@@ -1,0 +1,11 @@
+---
+interface Props { destaque?: boolean }
+const { destaque = false } = Astro.props;
+---
+
+<span class:list={['etiqueta', { destaque }]}><slot /></span>
+
+<style>
+  .etiqueta { display: inline-block; font-size: 0.8rem; padding: 0.15rem 0.6rem; border-radius: 999px; border: 1px solid var(--cor-borda); color: var(--cor-texto-suave); white-space: nowrap; }
+  .destaque { border-color: var(--cor-primaria); color: var(--cor-primaria); }
+</style>
