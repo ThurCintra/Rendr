@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '@/layouts/Base.astro';
+import Fontes from '@/components/Fontes.astro';
 import { guiasOrdenados } from '@/lib/conteudo';
 import { formatarData } from '@/lib/formatar';
 
@@ -20,6 +21,7 @@ const { Content } = await render(guia);
     <p class="lead">{guia.data.resumo}</p>
     <p class="texto-suave">Revisado em {formatarData(guia.data.atualizadoEm)}</p>
     <div class="conteudo-md"><Content /></div>
+    <Fontes fontes={guia.data.fontes} />
     {proximo && (
       <p class="cartao proximo">Próximo guia: <a href={`/guias/${proximo.id}`}>{proximo.data.titulo} →</a></p>
     )}

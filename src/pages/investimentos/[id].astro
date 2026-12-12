@@ -4,6 +4,7 @@ import Base from '@/layouts/Base.astro';
 import SeloRisco from '@/components/SeloRisco.astro';
 import Etiqueta from '@/components/Etiqueta.astro';
 import CartaoInvestimento from '@/components/CartaoInvestimento.astro';
+import Fontes from '@/components/Fontes.astro';
 import { investimentosOrdenados } from '@/lib/conteudo';
 import { CATEGORIAS, LIQUIDEZ, PRAZOS } from '@/lib/taxonomia';
 import { formatarData } from '@/lib/formatar';
@@ -66,6 +67,8 @@ const ficha = [
         <h2>Para quem é indicado</h2>
         <ul>{d.paraQuem.map((p) => <li>{p}</li>)}</ul>
       </section>
+
+      <Fontes fontes={d.fontes} />
     </div>
 
     <aside class="cartao ficha" aria-label="Ficha técnica">

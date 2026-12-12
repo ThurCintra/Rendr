@@ -11,9 +11,10 @@
 
 ## Fase 2 — Dados reais
 
-- [ ] Buscar Selic, CDI e IPCA na API de séries temporais do Banco Central (SGS) no build
-- [ ] Mostrar a data e a fonte dos indicadores na página
-- [ ] Remover o aviso de "valores ilustrativos"
+- [x] Indicadores reais (Selic, CDI, IPCA, TR) do SGS do Banco Central, com data e fonte na página de simuladores
+- [x] Remover o aviso de "valores ilustrativos"
+- [x] Fontes oficiais (leis, normas, órgãos) listadas em cada página de investimento e guia
+- [ ] Buscar os indicadores automaticamente na API do SGS no build
 
 ## Fase 3 — Mais conteúdo
 

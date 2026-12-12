@@ -2,8 +2,11 @@
 titulo: "Primeiros passos: como começar a investir"
 resumo: "O roteiro para sair do zero: organizar as contas, montar a reserva de emergência e fazer o primeiro investimento."
 nivel: "iniciante"
+fontes:
+  - { titulo: "CVM — Comissão de Valores Mobiliários", url: "https://www.gov.br/cvm/pt-br" }
+  - { titulo: "Banco Central — Taxa Selic", url: "https://www.bcb.gov.br/controleinflacao/taxaselic" }
 ordem: 1
-atualizadoEm: 2026-12-11
+atualizadoEm: 2026-12-12
 ---
 
 ## 1. Organize as finanças

@@ -11,14 +11,19 @@ garantia: "Tesouro Nacional"
 fgc: false
 tributacao: "IR regressivo de 22,5% a 15% sobre o lucro; IOF antes de 30 dias; custódia da B3 de 0,20% a.a."
 isentoIR: false
-investimentoMinimo: "1% do valor de um título"
+investimentoMinimo: "1% do valor de um título, com mínimo de R$ 30"
 valeAPena: "Vale quando você tem uma data certa para usar o dinheiro e acredita que os juros vão cair. Se precisar vender antes, pode perder."
 paraQuem: ["Quem tem um objetivo com data marcada", "Quem quer previsibilidade do valor final"]
 vantagens: ["Retorno conhecido se levar até o vencimento", "Ganha com a queda dos juros se vender antes", "Risco de crédito soberano"]
 desvantagens: ["Oscila de preço (marcação a mercado)", "Perde para a inflação se ela subir muito", "Venda antecipada pode dar prejuízo"]
 relacionados: ["tesouro-selic", "tesouro-ipca", "cdb"]
+fontes:
+  - { titulo: "Tesouro Direto — site oficial do Tesouro Nacional", url: "https://www.tesourodireto.com.br/" }
+  - { titulo: "B3 — Tarifas do Tesouro Direto (taxa de custódia)", url: "https://www.b3.com.br/pt_br/produtos-e-servicos/tarifas/tarifas-de-tesouro-direto/" }
+  - { titulo: "B3 — Tesouro Direto: como investir e valores mínimos", url: "https://www.b3.com.br/para-voce/tipos-de-investimentos/renda-fixa/tesouro-direto" }
+  - { titulo: "Receita Federal — Perguntas e Respostas do IRPF", url: "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/dirpf" }
 ordem: 3
-atualizadoEm: 2026-12-11
+atualizadoEm: 2026-12-12
 ---
 
 ## Como funciona

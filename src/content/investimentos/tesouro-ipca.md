@@ -11,14 +11,19 @@ garantia: "Tesouro Nacional"
 fgc: false
 tributacao: "IR regressivo de 22,5% a 15% sobre o lucro (incluindo a parte da inflação); custódia da B3 de 0,20% a.a."
 isentoIR: false
-investimentoMinimo: "1% do valor de um título"
+investimentoMinimo: "1% do valor de um título, com mínimo de R$ 30 na maioria dos títulos (no Renda+ o mínimo é menor)"
 valeAPena: "Sim, para objetivos de longo prazo como aposentadoria. Garante ganho real acima da inflação se você levar até o vencimento."
 paraQuem: ["Quem investe para a aposentadoria ou objetivos distantes", "Quem quer proteção contra a inflação"]
 vantagens: ["Ganho real garantido até o vencimento", "Protege contra a inflação", "Variações Renda+ e Educa+ para aposentadoria e educação"]
 desvantagens: ["Oscila muito antes do vencimento", "IR incide também sobre a correção da inflação", "Pouco indicado para quem pode precisar do dinheiro antes"]
 relacionados: ["tesouro-selic", "tesouro-prefixado", "previdencia-privada"]
+fontes:
+  - { titulo: "Tesouro Direto — site oficial do Tesouro Nacional", url: "https://www.tesourodireto.com.br/" }
+  - { titulo: "B3 — Tarifas do Tesouro Direto (taxa de custódia)", url: "https://www.b3.com.br/pt_br/produtos-e-servicos/tarifas/tarifas-de-tesouro-direto/" }
+  - { titulo: "B3 — Tesouro Direto: como investir e valores mínimos", url: "https://www.b3.com.br/para-voce/tipos-de-investimentos/renda-fixa/tesouro-direto" }
+  - { titulo: "Receita Federal — Perguntas e Respostas do IRPF", url: "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/dirpf" }
 ordem: 4
-atualizadoEm: 2026-12-11
+atualizadoEm: 2026-12-12
 ---
 
 ## Como funciona

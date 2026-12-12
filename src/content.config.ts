@@ -3,6 +3,11 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { CATEGORIAS, LIQUIDEZ, PRAZOS, RISCOS, chaves } from './lib/taxonomia';
 
+/** Fontes oficiais que sustentam os dados da página (leis, normas, órgãos). */
+const fontes = z
+  .array(z.object({ titulo: z.string(), url: z.url() }))
+  .default([]);
+
 const investimentos = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/investimentos' }),
   schema: z.object({
@@ -25,6 +30,7 @@ const investimentos = defineCollection({
     vantagens: z.array(z.string()),
     desvantagens: z.array(z.string()),
     relacionados: z.array(reference('investimentos')).default([]),
+    fontes,
     ordem: z.number().default(100),
     atualizadoEm: z.coerce.date(),
   }),
@@ -36,6 +42,7 @@ const guias = defineCollection({
     titulo: z.string(),
     resumo: z.string(),
     nivel: z.enum(['iniciante', 'intermediario', 'avancado']),
+    fontes,
     ordem: z.number().default(100),
     atualizadoEm: z.coerce.date(),
   }),

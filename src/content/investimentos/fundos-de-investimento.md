@@ -17,8 +17,12 @@ paraQuem: ["Quem prefere delegar a gestão", "Quem quer acessar estratégias dif
 vantagens: ["Gestão profissional", "Diversificação", "Acesso a estratégias sofisticadas"]
 desvantagens: ["Taxas reduzem o retorno", "Come-cotas antecipa o IR", "Difícil escolher um bom gestor"]
 relacionados: ["etfs", "tesouro-selic", "previdencia-privada"]
+fontes:
+  - { titulo: "Receita Federal — Orientação tributária: fundos de investimento", url: "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/manuais/orientacao-tributaria/fundosdeinvestimento" }
+  - { titulo: "Lei 14.754/2023 (tributação de fundos e aplicações no exterior)", url: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14754.htm" }
+  - { titulo: "CVM — Resolução 175/2022 (fundos de investimento)", url: "https://conteudo.cvm.gov.br/legislacao/resolucoes/resol175.html" }
 ordem: 20
-atualizadoEm: 2026-12-11
+atualizadoEm: 2026-12-12
 ---
 
 ## Como funciona

@@ -2,8 +2,11 @@
 titulo: "Renda fixa ou renda variável?"
 resumo: "A diferença entre as duas grandes classes de investimento, os riscos de cada uma e como combiná-las."
 nivel: "iniciante"
+fontes:
+  - { titulo: "FGC — Sobre a garantia", url: "https://fgc.org.br/sobre-garantia-fgc" }
+  - { titulo: "Tesouro Direto — site oficial do Tesouro Nacional", url: "https://www.tesourodireto.com.br/" }
 ordem: 4
-atualizadoEm: 2026-12-11
+atualizadoEm: 2026-12-12
 ---
 
 ## Renda fixa

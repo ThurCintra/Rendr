@@ -2,8 +2,12 @@
 titulo: "Reserva de emergência: quanto guardar e onde investir"
 resumo: "Por que a reserva vem antes de tudo, como calcular o valor ideal e quais investimentos servem para ela."
 nivel: "iniciante"
+fontes:
+  - { titulo: "FGC — Sobre a garantia", url: "https://fgc.org.br/sobre-garantia-fgc" }
+  - { titulo: "Banco Central — Resolução CMN 4.410/2015 (texto consolidado, prazos mínimos da LCI)", url: "https://normativos.bcb.gov.br/Lists/Normativos/Attachments/48547/Res_4410_v7_P.pdf" }
+  - { titulo: "B3 — Tarifas do Tesouro Direto (taxa de custódia)", url: "https://www.b3.com.br/pt_br/produtos-e-servicos/tarifas/tarifas-de-tesouro-direto/" }
 ordem: 2
-atualizadoEm: 2026-12-11
+atualizadoEm: 2026-12-12
 ---
 
 ## Para que serve
@@ -31,5 +35,5 @@ Some seus **gastos essenciais** de um mês (moradia, alimentação, transporte, 
 | [CDB de liquidez diária](/investimentos/cdb) (≥ 100% do CDI) | ✅ Sim |
 | Fundo DI com taxa baixa | ✅ Sim |
 | [Poupança](/investimentos/poupanca) | ⚠️ Funciona, mas rende menos |
-| [LCI/LCA](/investimentos/lci-lca) | ❌ Têm carência |
+| [LCI/LCA](/investimentos/lci-lca) | ❌ Têm prazo mínimo (6 meses ou mais) antes do resgate |
 | [Ações](/investimentos/acoes), [cripto](/investimentos/criptomoedas) | ❌ Oscilam demais |

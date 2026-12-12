@@ -2,26 +2,62 @@
 import Base from '@/layouts/Base.astro';
 import SimuladorJurosCompostos from '@/components/SimuladorJurosCompostos.astro';
 import ComparadorRendaFixa from '@/components/ComparadorRendaFixa.astro';
-import { INDICADORES } from '@/data/indicadores';
+import { FONTES_INDICADORES, INDICADORES } from '@/data/indicadores';
+import { formatarData } from '@/lib/formatar';
+
+const pct = (v: number) => (v * 100).toFixed(2).replace('.', ',') + '% a.a.';
 ---
 
 <Base titulo="Simuladores" descricao="Simule juros compostos e compare poupança, Tesouro Selic, CDB e LCI/LCA com IR descontado.">
   <h1>Simuladores</h1>
   <p class="lead">Brinque com os números para entender o efeito do tempo, da taxa e dos impostos.</p>
-  {INDICADORES.ilustrativo && (
+  {INDICADORES.ilustrativo ? (
     <blockquote>
       <p>
         <strong>Atenção:</strong> as taxas iniciais são ilustrativas. Substitua pela Selic, CDI e inflação atuais
         (consulte o <a href="https://www.bcb.gov.br/controleinflacao/taxaselic" rel="noopener">Banco Central</a>).
       </p>
     </blockquote>
+  ) : (
+    <p class="texto-suave">
+      Os campos já vêm preenchidos com os indicadores oficiais mais recentes (veja as fontes no fim da página). Você
+      pode trocar qualquer valor para testar outros cenários.
+    </p>
   )}
   <div class="pilha">
     <SimuladorJurosCompostos />
     <ComparadorRendaFixa />
   </div>
+
+  <section class="cartao fontes" aria-labelledby="fontes-titulo">
+    <h2 id="fontes-titulo">Fontes dos indicadores</h2>
+    <div class="tabela-rolavel">
+      <table>
+        <thead>
+          <tr><th scope="col">Indicador</th><th scope="col">Valor</th><th scope="col">Referência</th><th scope="col">Fonte</th></tr>
+        </thead>
+        <tbody>
+          {Object.values(FONTES_INDICADORES).map((i) => (
+            <tr>
+              <th scope="row">{i.nome}</th>
+              <td>{pct(i.valor)}</td>
+              <td>{i.referencia}</td>
+              <td><a href={i.url} rel="noopener">{i.fonte}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="texto-suave">
+      Valores consultados em {formatarData(new Date(`${INDICADORES.atualizadoEm}T12:00:00`))} no Sistema Gerenciador de
+      Séries Temporais do Banco Central. Indicadores mudam: confira os números do dia antes de decidir. A regra da
+      poupança usa a meta da Selic; o Tesouro Selic rende a Selic efetiva (as duas ficam muito próximas).
+    </p>
+  </section>
 </Base>
 
 <style>
   .pilha { display: grid; gap: 2rem; margin-top: 1.5rem; }
+  .fontes { margin-top: 2rem; }
+  .fontes h2 { margin-top: 0; }
 </style>

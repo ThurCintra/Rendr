@@ -19,6 +19,7 @@ Campos principais:
 | `valeAPena` | texto curto | Veredito honesto, com o "depende de quê" |
 | `relacionados` | ids de outros investimentos | Aparecem em "Compare também" |
 | `ordem` | número | Ordem de exibição |
+| `fontes` | lista de `{ titulo, url }` | Fontes oficiais (lei, norma, órgão) de cada dado da página |
 | `atualizadoEm` | `AAAA-MM-DD` | Atualize a cada revisão |
 
 ## Regras editoriais
@@ -27,13 +28,15 @@ Campos principais:
 - Nunca recomendar produto, instituição ou ativo específico.
 - Tudo que envolve lei ou imposto deve citar a regra e ser revisado periodicamente; quando houver mudança em discussão,
   diga isso explicitamente.
-- Não publicar taxas "atuais" no texto: elas ficam só em `src/data/indicadores.ts`.
+- Não publicar taxas "atuais" no texto: elas ficam só em `src/data/indicadores.ts`, com série do SGS, data de referência e fonte.
+- Todo dado factual (alíquota, limite, prazo) precisa de fonte oficial em `fontes`: Banco Central/CMN, Tesouro Nacional, Receita Federal, FGC, CVM, B3 ou o texto da lei no Planalto.
 
 ## Checklist de revisão periódica
 
-- [ ] `src/data/indicadores.ts` com Selic, CDI, IPCA e TR atuais (e `ilustrativo: false`)
-- [ ] Tributação de LCI/LCA, CRI/CRA, dividendos, JCP e criptoativos
+- [ ] `src/data/indicadores.ts` com Selic (meta e efetiva), CDI, IPCA e TR atuais, `referencia` e `atualizadoEm`
+- [ ] Tributação de LCI/LCA, CRI/CRA, dividendos (Lei 15.270/2025), JCP (LC 224/2025) e criptoativos
 - [ ] Limites do FGC
-- [ ] Carência mínima de LCI/LCA (CMN)
+- [ ] Prazo mínimo de LCI/LCA (CMN — hoje Res. 5.215/2025)
+- [ ] Ciclo de liquidação da B3 (D+2; previsão de D+1 em 2028)
 - [ ] Custódia da B3 no Tesouro Direto
 - [ ] `atualizadoEm` das páginas revisadas

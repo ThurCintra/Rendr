@@ -7,7 +7,7 @@ prazos: ["curto", "medio"]
 liquidez: "diaria"
 liquidezDetalhe: "Depende do título: há CDBs de liquidez diária e outros que só podem ser resgatados no vencimento."
 rentabilidade: "Pós-fixado (% do CDI), prefixado (taxa fixa) ou híbrido (IPCA + taxa)."
-garantia: "FGC até R$ 250 mil por CPF e por instituição (limite global de R$ 1 milhão a cada 4 anos)"
+garantia: "FGC até R$ 250 mil por CPF e por instituição ou conglomerado financeiro (teto de R$ 1 milhão a cada 4 anos)"
 fgc: true
 tributacao: "IR regressivo de 22,5% a 15% sobre o lucro, retido na fonte; IOF antes de 30 dias."
 isentoIR: false
@@ -17,8 +17,12 @@ paraQuem: ["Quem monta a reserva de emergência", "Quem quer renda fixa com taxa
 vantagens: ["Garantia do FGC", "Variedade de prazos e indexadores", "Bancos médios pagam taxas maiores"]
 desvantagens: ["Paga IR", "Muitos não têm liquidez antes do vencimento", "Acima do limite do FGC você corre o risco do banco"]
 relacionados: ["lci-lca", "tesouro-selic", "poupanca"]
+fontes:
+  - { titulo: "FGC — Sobre a garantia", url: "https://fgc.org.br/sobre-garantia-fgc" }
+  - { titulo: "Banco Central — Fundo Garantidor de Créditos", url: "https://www.bcb.gov.br/estabilidadefinanceira/fgc" }
+  - { titulo: "Receita Federal — Perguntas e Respostas do IRPF", url: "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/dirpf" }
 ordem: 5
-atualizadoEm: 2026-12-11
+atualizadoEm: 2026-12-12
 ---
 
 ## Como funciona
@@ -33,7 +37,7 @@ O banco capta dinheiro emitindo CDBs e usa esses recursos para emprestar a outro
 
 ## FGC: a rede de proteção
 
-Se o banco quebrar, o **Fundo Garantidor de Créditos** devolve até **R$ 250 mil por CPF por instituição**, com teto de R$ 1 milhão a cada quatro anos. Por isso, bancos menores pagam mais: o risco extra é coberto pelo FGC dentro desse limite. Acima dele, diversifique entre bancos.
+Se o banco quebrar, o **Fundo Garantidor de Créditos** devolve até **R$ 250 mil por CPF por instituição ou conglomerado financeiro**, com teto de R$ 1 milhão a cada quatro anos. Por isso, bancos menores pagam mais: o risco extra é coberto pelo FGC dentro desse limite. Acima dele, diversifique entre bancos de conglomerados diferentes — dois bancos do mesmo grupo dividem o mesmo limite.
 
 ## Como comparar
 

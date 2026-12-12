@@ -17,8 +17,12 @@ paraQuem: ["Quem faz declaração completa do IR e contribui para o INSS (PGBL)"
 vantagens: ["Dedução de até 12% da renda bruta tributável no PGBL", "IR de apenas 10% após 10 anos na tabela regressiva", "Em geral não entra em inventário"]
 desvantagens: ["Taxas de administração e carregamento podem ser altas", "Pouca flexibilidade para resgate", "Escolha da tabela de IR é importante e definitiva"]
 relacionados: ["tesouro-ipca", "fundos-de-investimento"]
+fontes:
+  - { titulo: "Lei 11.053/2004 (tabela regressiva da previdência)", url: "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11053.htm" }
+  - { titulo: "Lei 9.532/1997, art. 11 (dedução de até 12% no PGBL)", url: "https://www.planalto.gov.br/ccivil_03/leis/l9532.htm" }
+  - { titulo: "Receita Federal — Perguntas e Respostas do IRPF", url: "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/dirpf" }
 ordem: 30
-atualizadoEm: 2026-12-11
+atualizadoEm: 2026-12-12
 ---
 
 ## PGBL ou VGBL?
