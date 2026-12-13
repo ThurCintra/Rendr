@@ -77,7 +77,13 @@ const ATIVOS = [
   import { fatorAcumulado, seriePoupanca, simularCarteira } from '@/lib/calculadoras';
   import { formatarMoeda, formatarPercentual, lerNumero } from '@/lib/formatar';
 
-  const CHAVE = 'howtoinvest:carteira-ficticia';
+  const CHAVE = 'rendr:carteira-ficticia';
+  const CHAVE_ANTIGA = 'howtoinvest:carteira-ficticia'; // nome anterior do site
+  try {
+    const antigo = localStorage.getItem(CHAVE_ANTIGA);
+    if (antigo !== null && localStorage.getItem(CHAVE) === null) localStorage.setItem(CHAVE, antigo);
+    localStorage.removeItem(CHAVE_ANTIGA);
+  } catch { /* sem armazenamento */ }
   const form = document.querySelector<HTMLFormElement>('#cf')!;
   const el = (id: string) => document.getElementById(id)!;
   const ativos = ['cdi', 'poupanca', 'ibovespa'] as const;

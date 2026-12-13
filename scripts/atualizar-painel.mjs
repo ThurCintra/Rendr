@@ -27,7 +27,7 @@ meses.sort();
 async function buscar(url, tipo = 'json', tentativas = 4) {
   for (let i = 1; ; i++) {
     try {
-      const r = await fetch(url, { headers: { 'User-Agent': 'howtoinvest-atualizador' } });
+      const r = await fetch(url, { headers: { 'User-Agent': 'rendr-atualizador' } });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return tipo === 'json' ? await r.json() : await r.text();
     } catch (e) {

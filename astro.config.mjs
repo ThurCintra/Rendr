@@ -3,6 +3,6 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   // Troque pela URL definitiva quando o site for publicado.
-  site: 'https://howtoinvest.example',
+  site: 'https://rendr.example',
   trailingSlash: 'ignore',
 });

@@ -1,4 +1,4 @@
-# HowToInvest — notas para o Claude
+# Rendr — notas para o Claude
 
 - Site estático Astro 7 + TypeScript; todo o texto do site e do código é em português do Brasil.
 - Conteúdo em `src/content/` (schema em `src/content.config.ts`); regras de cálculo em `src/lib/` com testes em `tests/`.

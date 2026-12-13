@@ -28,7 +28,7 @@ for (const t of GLOSSARIO) indice.push({ titulo: `Glossário: ${t.termo}`, url: 
 const exemplos = ['Como funciona o FGC?', 'Quanto de IR pago num CDB de 1 ano?', 'O que é come-cotas?', 'LCI tem prazo mínimo?', 'Onde deixar a reserva de emergência?'];
 ---
 
-<Base titulo="Assistente" descricao="Faça perguntas sobre investimentos e receba respostas tiradas só do conteúdo do HowToInvest, com links para as páginas de origem.">
+<Base titulo="Assistente" descricao="Faça perguntas sobre investimentos e receba respostas tiradas só do conteúdo do Rendr, com links para as páginas de origem.">
   <CabecalhoPagina rotulo="Pergunte" titulo="Assistente">
     <p>
       Responde só com trechos do próprio site, sempre com link para a página de origem. Não recomenda produtos,
@@ -66,7 +66,7 @@ const exemplos = ['Como funciona o FGC?', 'Quanto de IR pago num CDB de 1 ano?',
   const conversa = document.querySelector<HTMLOListElement>('#as-conversa')!;
 
   const RECUSA =
-    'Não posso indicar produtos, instituições ou ativos específicos: o HowToInvest é educativo. Posso explicar como cada tipo de investimento funciona, seus riscos e impostos. Para uma recomendação personalizada, procure um profissional certificado (como um consultor autorizado pela CVM).';
+    'Não posso indicar produtos, instituições ou ativos específicos: o Rendr é educativo. Posso explicar como cada tipo de investimento funciona, seus riscos e impostos. Para uma recomendação personalizada, procure um profissional certificado (como um consultor autorizado pela CVM).';
 
   function trecho(texto: string, pergunta: string) {
     const frases = texto.split(/(?<=[.!?])\s+/);

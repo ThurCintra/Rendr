@@ -1,4 +1,4 @@
-# HowToInvest
+# Rendr
 
 Site educativo que ensina a investir no Brasil: explica cada tipo de investimento, como funciona por aqui, se vale a
 pena, se é de curto ou longo prazo, qual o risco, a liquidez, a garantia e o Imposto de Renda.

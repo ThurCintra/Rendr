@@ -22,7 +22,7 @@ for (let a = INICIO.ano, m = INICIO.mes; a < FIM.ano || (a === FIM.ano && m <= F
 async function json(url, tentativas = 4) {
   for (let i = 1; ; i++) {
     try {
-      const r = await fetch(url, { headers: { 'User-Agent': 'howtoinvest-atualizador' } });
+      const r = await fetch(url, { headers: { 'User-Agent': 'rendr-atualizador' } });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return await r.json();
     } catch (e) {
