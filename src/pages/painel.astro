@@ -273,7 +273,7 @@ const fontes = [FONTES.sgsCdi, FONTES.sgsPoupanca, FONTES.sgsIpca, FONTES.tesour
   .seletor label { cursor: pointer; }
   .seletor input { position: absolute; opacity: 0; }
   .seletor span { display: inline-block; padding: 0.45rem 0.95rem; border-radius: 999px; border: 1px solid var(--cor-borda); font-weight: 600; }
-  .seletor input:checked + span { background: var(--oliva); color: var(--lima); border-color: var(--oliva); }
+  .seletor input:checked + span { background: var(--noite); color: var(--ambar); border-color: var(--noite); }
   .seletor input:focus-visible + span { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
 
   .grafico { margin: 0; display: none; }
@@ -291,12 +291,14 @@ const fontes = [FONTES.sgsCdi, FONTES.sgsPoupanca, FONTES.sgsIpca, FONTES.tesour
   .com-negativo .trilho::before { content: ''; position: absolute; left: var(--zero); top: -0.3rem; bottom: -0.3rem; width: 1px; background: var(--cor-texto-suave); }
   .com-negativo .barra { left: var(--zero); width: calc(var(--w) * 0.7); }
   .com-negativo .negativo .barra { left: auto; right: calc(100% - var(--zero)); width: calc(var(--w) * 0.3); border-radius: 4px 0 0 4px; }
-  .renda-fixa { --cor-barra: var(--lima-escuro); }
-  .variavel { --cor-barra: #b0a24a; }
+  .renda-fixa { --cor-barra: var(--azul); }
+  .variavel { --cor-barra: #b87400; }
   .inflacao { --cor-barra: #c2502e; }
   .negativo .valor { color: #c2502e; }
   @media (prefers-color-scheme: dark) {
-    .renda-fixa { --cor-barra: var(--lima); }
+    .renda-fixa { --cor-barra: var(--azul); }
+    .variavel { --cor-barra: #e0a020; }
+    .inflacao { --cor-barra: #ff8a65; }
     .negativo .valor { color: #ff8a65; }
   }
   @media (prefers-reduced-motion: no-preference) {

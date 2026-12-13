@@ -205,8 +205,8 @@ function iniciarParticulas() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const area = canvas.parentElement!;
-  const cor = canvas.dataset.cor ?? '#d6ff3a';
-  const corFraca = canvas.dataset.corFraca ?? '#6b7256';
+  const cor = canvas.dataset.cor ?? '#ffb627';
+  const corFraca = canvas.dataset.corFraca ?? '#4a5b7a';
 
   interface P { x: number; y: number; bx: number; by: number; vx: number; vy: number; r: number; fase: number; forte: boolean }
   let particulas: P[] = [];

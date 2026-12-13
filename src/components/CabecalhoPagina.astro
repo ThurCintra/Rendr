@@ -6,7 +6,7 @@ const { rotulo, titulo, semente = 2 } = Astro.props;
 ---
 
 <header class="secao-escura cabecalho-pagina">
-  <Topografia semente={semente} cor="#3d4331" />
+  <Topografia semente={semente} cor="#26344d" />
   {rotulo && <p class="rotulo entrar" style="--atraso: 0ms">{rotulo}</p>}
   <h1 class="titulo-anima"><span class="linha"><span>{titulo}</span></span></h1>
   <div class="intro entrar" style="--atraso: 350ms"><slot /></div>
@@ -14,8 +14,8 @@ const { rotulo, titulo, semente = 2 } = Astro.props;
 
 <style>
   .cabecalho-pagina { margin-bottom: 2.5rem; }
-  .rotulo { color: var(--lima) !important; margin: 0 0 0.75rem; }
+  .rotulo { color: var(--ambar) !important; margin: 0 0 0.75rem; }
   h1 { max-width: 18ch; }
-  .intro { max-width: 46rem; font-size: clamp(1.05rem, 1.5vw, 1.2rem); color: var(--oliva-texto); }
+  .intro { max-width: 46rem; font-size: clamp(1.05rem, 1.5vw, 1.2rem); color: var(--noite-texto); }
   .intro :global(p) { margin: 0.5rem 0 0; }
 </style>

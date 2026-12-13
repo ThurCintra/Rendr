@@ -34,7 +34,7 @@ const colunas = [
 ---
 
 <footer class="rodape">
-  <Topografia semente={3} cor="#3d4331" />
+  <Topografia semente={3} cor="#26344d" />
   <div class="container">
     <div class="colunas">
       {colunas.map((c) => (
@@ -61,18 +61,18 @@ const colunas = [
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    background: var(--oliva);
-    color: var(--oliva-texto);
+    background: var(--noite);
+    color: var(--noite-texto);
     padding-block: 4rem 2rem;
     font-size: 0.95rem;
     margin-top: 2rem;
   }
   .colunas { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
-  .rotulo { color: var(--lima); margin: 0 0 0.5rem; }
+  .rotulo { color: var(--ambar); margin: 0 0 0.5rem; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
-  a { color: var(--oliva-texto); text-decoration: none; }
-  a:hover { color: var(--lima); text-decoration: underline; }
-  .aviso { max-width: 52rem; color: var(--oliva-suave); margin-top: 2.5rem; }
+  a { color: var(--noite-texto); text-decoration: none; }
+  a:hover { color: var(--ambar); text-decoration: underline; }
+  .aviso { max-width: 52rem; color: var(--noite-suave); margin-top: 2.5rem; }
   .marca {
     font-family: var(--fonte-titulo);
     text-transform: uppercase;
@@ -80,9 +80,9 @@ const colunas = [
     line-height: 0.85;
     margin: 2rem 0 1rem;
     color: transparent;
-    -webkit-text-stroke: 1px var(--oliva-suave);
+    -webkit-text-stroke: 1px var(--noite-suave);
     letter-spacing: -0.01em;
     white-space: nowrap;
   }
-  .pe { color: var(--oliva-suave); margin: 0; }
+  .pe { color: var(--noite-suave); margin: 0; }
 </style>
