@@ -1,0 +1,116 @@
+---
+import Base from '@/layouts/Base.astro';
+import Fontes from '@/components/Fontes.astro';
+import { FONTES } from '@/data/fontes';
+import { SITE } from '@/data/site';
+
+const atualizada = SITE.privacidadeAtualizadaEm.split('-').reverse().join('/');
+const contato = SITE.contatoPrivacidade;
+const ehEmail = contato.includes('@') && !contato.startsWith('http');
+---
+
+<Base titulo="Política de privacidade" descricao="Como o Rendr trata dados pessoais: sem cadastro, sem cookies de rastreamento e com as respostas guardadas só no seu navegador.">
+  <article class="estreito conteudo-md">
+    <h1>Política de privacidade</h1>
+    <p class="lead">
+      Resumo: o Rendr não tem cadastro, não usa cookies de rastreamento, não tem anúncios nem ferramentas de análise de
+      audiência, e não envia ao servidor nada do que você digita ou responde.
+    </p>
+    <p class="texto-suave">Última atualização: {atualizada}. Esta política segue a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+
+    <h2>1. O que acontece com o que você digita</h2>
+    <p>
+      Todos os cálculos, o teste de perfil e o assistente rodam <strong>no seu navegador</strong>. As respostas e os
+      valores que você informa não são enviados ao Rendr nem a terceiros, e não existe banco de dados de usuários.
+    </p>
+    <ul>
+      <li>
+        <strong>Teste de perfil:</strong> as respostas são usadas só para calcular o resultado na tela. Elas são guardadas
+        apenas se você marcar <em>“Lembrar meu resultado neste navegador”</em>; nesse caso, ficam no armazenamento local
+        (<code>localStorage</code>) deste aparelho só as respostas e a data do teste, sem nome, e-mail ou qualquer
+        identificação.
+      </li>
+      <li>
+        <strong>Carteira fictícia:</strong> os valores e pesos que você escolhe ficam no armazenamento local deste aparelho
+        para que a simulação continue igual quando você voltar. São números da simulação, sem identificação pessoal.
+      </li>
+      <li>
+        <strong>Simuladores, ferramentas e assistente:</strong> nada é guardado. Ao fechar ou recarregar a página, os dados
+        somem.
+      </li>
+    </ul>
+    <p>
+      O armazenamento local é diferente de um cookie: ele não é enviado ao servidor em nenhuma visita. Só o próprio
+      navegador lê esses dados.
+    </p>
+
+    <h2>2. Como apagar</h2>
+    <p>
+      Você pode apagar tudo o que o Rendr guardou neste navegador com o botão abaixo, ou limpando os dados do site nas
+      configurações do navegador. No teste de perfil também há o botão “Apagar meus dados deste navegador”.
+    </p>
+    <p>
+      <button class="botao secundario" type="button" id="apagar-tudo">Apagar todos os dados do Rendr neste navegador</button>
+      <span id="apagar-status" class="texto-suave" role="status"></span>
+    </p>
+    <noscript><p class="texto-suave">Sem JavaScript, o site não guarda nada no seu navegador.</p></noscript>
+
+    <h2>3. Dados técnicos de acesso</h2>
+    <p>
+      Como em qualquer site, o servidor de hospedagem recebe dados técnicos necessários para entregar as páginas, como
+      endereço IP, data e hora, página acessada e tipo de navegador. Esses registros servem à segurança e ao funcionamento
+      do serviço, não são usados para identificar visitantes nem para criar perfis, e são guardados apenas pelo prazo
+      exigido pela lei, quando aplicável (Marco Civil da Internet, art. 15).
+    </p>
+    <p>
+      O site não carrega fontes, scripts, vídeos ou imagens de outros domínios. Links para fontes oficiais (CVM, Banco
+      Central, Tesouro Direto e outros) levam a sites externos, que têm suas próprias políticas de privacidade.
+    </p>
+
+    <h2>4. Cookies</h2>
+    <p>O Rendr não usa cookies. Por isso, não há banner de consentimento.</p>
+
+    <h2>5. Seus direitos</h2>
+    <p>
+      A LGPD (art. 18) garante, entre outros, o direito de confirmar se há tratamento dos seus dados, acessá-los,
+      corrigi-los e pedir que sejam eliminados. Como o Rendr não guarda dados pessoais no servidor, os dados que existirem
+      estão no seu próprio navegador, sob o seu controle, e podem ser apagados a qualquer momento (seção 2).
+    </p>
+
+    <h2>6. Contato</h2>
+    {contato ? (
+      <p>
+        Dúvidas ou pedidos sobre dados pessoais:{' '}
+        <a href={ehEmail ? `mailto:${contato}` : contato} rel="noopener">{contato}</a>.
+      </p>
+    ) : (
+      <p>O canal de contato para assuntos de privacidade será publicado aqui.</p>
+    )}
+
+    <h2>7. Mudanças nesta política</h2>
+    <p>
+      Se o site passar a tratar dados de outra forma (por exemplo, com cadastro ou medição de audiência), esta página será
+      atualizada antes da mudança, com a nova data no topo.
+    </p>
+
+    <p>Veja também o <a href="/sobre">aviso legal</a> e o <a href="/perfil">teste de perfil</a>.</p>
+
+    <Fontes fontes={[FONTES.lgpd, FONTES.anpdPequenoPorte, FONTES.marcoCivil]} />
+  </article>
+</Base>
+
+<script>
+  const botao = document.querySelector<HTMLButtonElement>('#apagar-tudo')!;
+  const status = document.querySelector<HTMLElement>('#apagar-status')!;
+  const PREFIXOS = ['rendr:', 'howtoinvest:']; // inclui o nome anterior do site
+
+  botao.addEventListener('click', () => {
+    try {
+      const chaves = Object.keys(localStorage).filter((k) => PREFIXOS.some((p) => k.startsWith(p)));
+      chaves.forEach((k) => localStorage.removeItem(k));
+      status.textContent = chaves.length ? ' Pronto: os dados do Rendr foram apagados deste navegador.' : ' Não havia dados do Rendr neste navegador.';
+    } catch {
+      status.textContent = ' Este navegador não permite acessar o armazenamento local, então não há nada guardado.';
+    }
+  });
+</script>

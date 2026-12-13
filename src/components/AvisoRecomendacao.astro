@@ -1,0 +1,40 @@
+---
+/** Aviso legal das áreas de perfil e sugestão por tipo de investimento. */
+import { FONTES } from '@/data/fontes';
+interface Props { id?: string }
+const { id } = Astro.props;
+---
+
+<aside class="aviso-recomendacao" id={id} aria-label="Aviso importante">
+  <p class="titulo"><strong>Conteúdo educativo. Não é recomendação de investimento.</strong></p>
+  <ul>
+    <li>
+      O Rendr não é consultor nem analista de valores mobiliários registrado na CVM. Por isso, sugere apenas{' '}
+      <strong>tipos</strong> de investimento e nunca indica ações, fundos, títulos, emissores ou instituições específicas.
+    </li>
+    <li>
+      Este teste é simplificado e não substitui a análise de perfil (suitability) que o banco ou a corretora é obrigado a
+      fazer antes de recomendar um produto (<a href={FONTES.cvm30.url} rel="noopener">Resolução CVM 30/2021</a>).
+    </li>
+    <li>
+      As decisões de investimento são só suas. <strong>O Rendr não se responsabiliza pelas decisões nem pelas ações de
+      quem usa o site</strong>, nem por ganhos ou perdas delas resultantes.
+    </li>
+    <li>
+      Para uma orientação personalizada, procure um consultor autorizado pela CVM e confira o registro no{' '}
+      <a href={FONTES.cvmCadastro.url} rel="noopener">cadastro da CVM</a>.
+    </li>
+  </ul>
+</aside>
+
+<style>
+  .aviso-recomendacao {
+    border: 2px solid var(--cor-alerta);
+    background: var(--cor-risco-medio-fundo);
+    border-radius: var(--raio-p);
+    padding: 1rem 1.25rem;
+    font-size: 0.95rem;
+  }
+  .titulo { margin: 0 0 0.5rem; font-size: 1.05rem; }
+  ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+</style>

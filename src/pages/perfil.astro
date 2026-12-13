@@ -1,19 +1,45 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '@/layouts/Base.astro';
 import CabecalhoPagina from '@/components/CabecalhoPagina.astro';
-import { PERGUNTAS, ALOCACAO_SUGERIDA } from '@/lib/perfil';
-import { PERFIS } from '@/lib/taxonomia';
+import AvisoRecomendacao from '@/components/AvisoRecomendacao.astro';
+import Fontes from '@/components/Fontes.astro';
+import { FONTES, type ChaveFonte } from '@/data/fontes';
+import { GRUPOS, PERGUNTAS, RESERVA, SUGESTOES } from '@/lib/perfil';
+import { PERFIS, type Perfil } from '@/lib/taxonomia';
+
+const nomes = Object.fromEntries((await getCollection('investimentos')).map((i) => [i.id, i.data.nome]));
+const fontesDe = (perfil: Perfil) =>
+  [...new Set<ChaveFonte>([...RESERVA.fontes, ...SUGESTOES[perfil].fontes, 'cvm19', 'cvm20'])].map((k) => FONTES[k]);
 ---
 
-<Base titulo="Descubra seu perfil de investidor" descricao="Questionário rápido para descobrir se você é investidor conservador, moderado ou arrojado.">
-  <CabecalhoPagina rotulo="Autoconhecimento" titulo="Descubra seu perfil de investidor">
-    <p>Seis perguntas rápidas. As respostas ficam só no seu navegador.</p>
+<Base titulo="Perfil de investidor e sugestão por tipo" descricao="Teste de perfil (conservador, moderado ou arrojado) com sugestão educativa por tipo de investimento, baseada em CVM, ANBIMA e Tesouro Direto.">
+  <CabecalhoPagina rotulo="Perfil e sugestão" titulo="Seu perfil e os tipos de investimento que combinam com ele">
+    <p>
+      Sete perguntas sobre prazo, objetivo e tolerância a risco. No fim, uma sugestão didática por tipo de investimento,
+      com as fontes oficiais.
+    </p>
+    <p>
+      Sem cadastro: as respostas ficam só no seu navegador e nada é enviado ao servidor. Veja a{' '}
+      <a href="/privacidade">política de privacidade</a>.
+    </p>
   </CabecalhoPagina>
+
+  <div class="estreito">
+    <AvisoRecomendacao />
+  </div>
+
+  <noscript>
+    <p class="estreito cartao">
+      O teste precisa de JavaScript para calcular o resultado no seu navegador. Sem ele, o formulário fica desativado para
+      que nenhuma resposta seja enviada ao servidor.
+    </p>
+  </noscript>
 
   <form id="quiz" class="estreito">
     {PERGUNTAS.map((p, i) => (
       <fieldset class="cartao">
-        <legend>{i + 1}. {p.texto}</legend>
+        <legend><span class="grupo">{GRUPOS[p.grupo]}</span>{i + 1}. {p.texto}</legend>
         {p.opcoes.map((o, j) => (
           <label class="opcao">
             <input type="radio" name={p.id} value={o.pontos} required={j === 0} />
@@ -22,70 +48,189 @@ import { PERFIS } from '@/lib/taxonomia';
         ))}
       </fieldset>
     ))}
+
+    <fieldset class="cartao confirmacoes">
+      <legend>Antes de ver o resultado</legend>
+      <label class="opcao">
+        <input type="checkbox" name="ciente" required />
+        Li o aviso acima e entendo que o resultado é educativo, não é recomendação de investimento.
+      </label>
+      <label class="opcao">
+        <input type="checkbox" name="lembrar" id="lembrar" />
+        <span>
+          Lembrar meu resultado neste navegador (opcional). Fica só neste aparelho e você pode apagar quando quiser.
+        </span>
+      </label>
+    </fieldset>
     <button class="botao" type="submit">Ver meu perfil</button>
   </form>
 
   <section id="resultado" class="estreito" hidden tabindex="-1" aria-live="polite">
-    {Object.entries(PERFIS).map(([id, perfil]) => (
-      <div class="cartao perfil" data-perfil={id} hidden>
-        <p class="texto-suave">Seu perfil é</p>
-        <h2>{perfil.nome}</h2>
-        <p>{perfil.descricao}</p>
-        <h3>Exemplo didático de carteira</h3>
-        <ul class="alocacao">
-          {ALOCACAO_SUGERIDA[id as keyof typeof ALOCACAO_SUGERIDA].map((a) => (
-            <li>
-              <span>{a.classe}</span>
-              <span class="barra" style={`--p:${a.percentual}%`}><span>{a.percentual}%</span></span>
-            </li>
-          ))}
-        </ul>
-        <p class="texto-suave">
-          Antes de qualquer alocação, monte sua <a href="/guias/reserva-de-emergencia">reserva de emergência</a>. Este é um
-          exemplo educativo, não uma recomendação. Sua corretora fará a análise oficial de perfil (suitability).
-        </p>
-      </div>
-    ))}
-    <button class="botao secundario" type="button" id="refazer">Refazer o teste</button>
+    <p id="salvo-em" class="texto-suave" hidden></p>
+
+    {(Object.keys(PERFIS) as Perfil[]).map((id) => {
+      const s = SUGESTOES[id];
+      return (
+        <article class="cartao perfil" data-perfil={id} hidden>
+          <p class="texto-suave">Pelo teste, seu perfil é</p>
+          <h2>{PERFIS[id].nome}</h2>
+          <p>{PERFIS[id].descricao}</p>
+
+          <div class="limites" hidden>
+            <p><strong>Pela soma dos pontos, você seria <span class="pelos-pontos"></span>.</strong> O perfil foi limitado porque:</p>
+            <ul></ul>
+          </div>
+
+          <h3>{RESERVA.titulo}</h3>
+          <p>{RESERVA.texto}</p>
+          <p class="links">Entenda: {RESERVA.investimentos.map((i, k) => <>{k > 0 && ' · '}<a href={`/investimentos/${i}`}>{nomes[i]}</a></>)}</p>
+
+          <h3>Sugestão por tipo de investimento</h3>
+          <p>{s.resumo} Os percentuais se referem ao dinheiro que passa da reserva.</p>
+          <ul class="blocos">
+            {s.blocos.map((b) => (
+              <li>
+                <div class="bloco-topo">
+                  <strong>{b.tipo}</strong>
+                  <span class="numero">{b.faixa[0] === 0 ? `até ${b.faixa[1]}%` : `${b.faixa[0]}% a ${b.faixa[1]}%`}</span>
+                </div>
+                <span class="intervalo" style={`--min:${b.faixa[0]}%;--max:${b.faixa[1]}%`} aria-hidden="true"><span></span></span>
+                <span class="texto-suave">{b.detalhe}</span>
+                <span class="links">Entenda: {b.investimentos.map((i, k) => <>{k > 0 && ' · '}<a href={`/investimentos/${i}`}>{nomes[i]}</a></>)}</span>
+              </li>
+            ))}
+          </ul>
+
+          <h3>Cuidados</h3>
+          <ul>{s.cuidados.map((c) => <li>{c}</li>)}</ul>
+
+          <p class="texto-suave">
+            As faixas são uma ilustração didática do Rendr. As fontes abaixo sustentam os princípios (reserva primeiro,
+            prazo compatível com o risco, diversificação e adequação ao perfil), não os percentuais exatos. Revise seu
+            perfil quando a sua vida mudar.
+          </p>
+          <Fontes fontes={fontesDe(id)} />
+        </article>
+      );
+    })}
+
+    <AvisoRecomendacao />
+
+    <div class="acoes">
+      <button class="botao secundario" type="button" id="refazer">Refazer o teste</button>
+      <button class="botao secundario" type="button" id="apagar" hidden>Apagar meus dados deste navegador</button>
+    </div>
   </section>
 </Base>
 
 <script>
-  import { classificarPerfil } from '@/lib/perfil';
+  import { CHAVE_ARMAZENAMENTO, PERGUNTAS, avaliarPerfil, lerPerfilSalvo, type ResultadoPerfil } from '@/lib/perfil';
+  import { PERFIS } from '@/lib/taxonomia';
 
   const form = document.querySelector<HTMLFormElement>('#quiz')!;
   const resultado = document.querySelector<HTMLElement>('#resultado')!;
+  const salvoEm = document.querySelector<HTMLElement>('#salvo-em')!;
+  const apagar = document.querySelector<HTMLButtonElement>('#apagar')!;
+  const lembrar = document.querySelector<HTMLInputElement>('#lembrar')!;
+
+  function ler(): string | null {
+    try { return localStorage.getItem(CHAVE_ARMAZENAMENTO); } catch { return null; }
+  }
+  function remover() {
+    try { localStorage.removeItem(CHAVE_ARMAZENAMENTO); } catch { /* sem armazenamento */ }
+  }
+
+  function mostrar(r: ResultadoPerfil, data: string | null) {
+    resultado.querySelectorAll<HTMLElement>('[data-perfil]').forEach((card) => {
+      card.hidden = card.dataset.perfil !== r.perfil;
+      if (card.hidden) return;
+      const limites = card.querySelector<HTMLElement>('.limites')!;
+      limites.hidden = r.limites.length === 0;
+      limites.querySelector('.pelos-pontos')!.textContent = PERFIS[r.perfilPelosPontos].nome.toLowerCase();
+      const lista = limites.querySelector('ul')!;
+      lista.replaceChildren(...r.limites.map((m) => Object.assign(document.createElement('li'), { textContent: m })));
+    });
+    salvoEm.hidden = !data;
+    salvoEm.textContent = data ? `Resultado guardado neste navegador em ${data.split('-').reverse().join('/')}.` : '';
+    apagar.hidden = !data;
+    form.hidden = true;
+    resultado.hidden = false;
+  }
+
+  const salvo = lerPerfilSalvo(ler());
+  if (salvo) {
+    lembrar.checked = true;
+    mostrar(salvo.resultado, salvo.data);
+  } else if (ler() !== null) {
+    remover(); // dado antigo ou inválido: não guardamos o que não usamos
+  }
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const pontos = [...new FormData(form).values()].reduce<number>((s, v) => s + Number(v), 0);
-    const perfil = classificarPerfil(pontos);
-    resultado.querySelectorAll<HTMLElement>('[data-perfil]').forEach((el) => (el.hidden = el.dataset.perfil !== perfil));
-    form.hidden = true;
-    resultado.hidden = false;
+    const dados = new FormData(form);
+    const respostas = Object.fromEntries(PERGUNTAS.map((p) => [p.id, Number(dados.get(p.id))]));
+    const r = avaliarPerfil(respostas);
+    let data: string | null = null;
+    if (lembrar.checked) {
+      data = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD no fuso local
+      try { localStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify({ respostas, data })); } catch { data = null; }
+    } else {
+      remover();
+    }
+    mostrar(r, data);
     resultado.focus();
   });
 
   document.querySelector('#refazer')!.addEventListener('click', () => {
+    const manter = lembrar.checked;
+    form.reset();
+    lembrar.checked = manter;
+    resultado.hidden = true;
+    form.hidden = false;
+    form.querySelector('input')?.focus();
+  });
+
+  apagar.addEventListener('click', () => {
+    remover();
     form.reset();
     resultado.hidden = true;
     form.hidden = false;
+    salvoEm.hidden = true;
     form.querySelector('input')?.focus();
   });
 </script>
 
 <style>
-  form { display: grid; gap: 1rem; margin-top: 1.5rem; }
+  .estreito + .estreito, #quiz { margin-top: 1.5rem; }
+  form { display: grid; gap: 1rem; }
+  /* Sem JS o navegador enviaria as respostas na URL: o formulário só aparece com JS. */
+  :global(html:not(.js)) #quiz { display: none; }
   fieldset { margin: 0; }
   legend { font-weight: 700; padding: 0 0.25rem; float: left; width: 100%; margin-bottom: 0.5rem; }
+  .grupo {
+    display: block;
+    font-family: var(--fonte-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cor-texto-suave);
+    margin-bottom: 0.2rem;
+  }
   .opcao { display: flex; gap: 0.6rem; align-items: center; font-weight: 400; padding: 0.35rem 0; clear: both; cursor: pointer; }
-  .opcao input { width: auto; }
+  .opcao input { width: auto; min-height: auto; flex: none; }
   form .botao { justify-self: start; }
   .perfil h2 { margin-top: 0; color: var(--cor-primaria); }
-  .alocacao { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
-  .alocacao li { display: grid; gap: 0.25rem; }
-  .barra { display: block; background: var(--cor-fundo); border-radius: 6px; overflow: hidden; }
-  .barra span { display: block; width: var(--p); background: var(--cor-primaria); color: #fff; font-size: 0.8rem; font-weight: 700; padding: 0.1rem 0.5rem; min-width: 3rem; }
+  .limites { border-left: 4px solid var(--cor-alerta); padding: 0.25rem 0 0.25rem 1rem; margin: 1rem 0; }
+  .limites p { margin: 0 0 0.35rem; }
+  .blocos { list-style: none; padding: 0; display: grid; gap: 1rem; }
+  .blocos li { display: grid; gap: 0.3rem; }
+  .bloco-topo { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+  .numero { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+  .intervalo { position: relative; display: block; height: 0.6rem; background: var(--cor-fundo); border: 1px solid var(--cor-borda); border-radius: 999px; }
+  .intervalo span { position: absolute; inset-block: 0; left: var(--min); width: max(0.6rem, calc(var(--max) - var(--min))); background: var(--cor-primaria); border-radius: 999px; }
+  .links { font-size: 0.92rem; }
   #resultado { margin-top: 1.5rem; display: grid; gap: 1rem; }
-  #resultado[hidden], .perfil[hidden] { display: none; }
+  #resultado[hidden], .perfil[hidden], .limites[hidden], #salvo-em[hidden], #apagar[hidden] { display: none; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 </style>

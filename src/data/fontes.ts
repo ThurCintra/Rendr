@@ -20,4 +20,20 @@ export const FONTES = {
   cvmProtecao: { titulo: 'CVM — Proteção ao investidor', url: 'https://www.gov.br/cvm/pt-br/assuntos/protecao' },
   portalInvestidor: { titulo: 'Portal do Investidor (CVM)', url: 'https://www.gov.br/investidor/pt-br' },
   receitaRendaVariavel: { titulo: 'Receita Federal — Imposto sobre renda variável', url: 'https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/pagamento/renda-variavel' },
+  // Perfil de investidor, sugestão por tipo e privacidade (conferidos em 13/12/2026).
+  cvm30: { titulo: 'Resolução CVM 30/2021 — dever de verificar a adequação ao perfil do cliente (suitability)', url: 'https://conteudo.cvm.gov.br/legislacao/resolucoes/resol030.html' },
+  cvm19: { titulo: 'Resolução CVM 19/2021 — consultoria de valores mobiliários (atividade privativa de consultor autorizado)', url: 'https://conteudo.cvm.gov.br/legislacao/resolucoes/resol019.html' },
+  cvm20: { titulo: 'Resolução CVM 20/2021 — análise de valores mobiliários (atividade privativa de analista credenciado)', url: 'https://conteudo.cvm.gov.br/legislacao/resolucoes/resol020.html' },
+  cvmGuiaSuitability: { titulo: 'CVM — Guia de Suitability para o investidor', url: 'https://www.gov.br/investidor/pt-br/educacional/publicacoes-educacionais/guias/guia-de-suitability-lancamento/@@display-file/file' },
+  anbimaPerfil: { titulo: 'ANBIMA (Como Investir) — Perfil de investidor: o que é e como descobrir o seu', url: 'https://comoinvestir.anbima.com.br/noticia/perfil-de-investidor-o-que-e-e-como-descobrir-o-seu/' },
+  anbimaHorizonte: { titulo: 'ANBIMA (Como Investir) — Perfil de investidor, objetivos e horizonte de investimento', url: 'https://comoinvestir.anbima.com.br/noticia/perfil-de-investidor-objetivos-e-horizonte-de-investimento-entenda-importancia-desses-conceitos-ao-investir/' },
+  anbimaCarteira: { titulo: 'ANBIMA (Como Investir) — Carteira de investimentos: como montar a sua', url: 'https://comoinvestir.anbima.com.br/noticia/carteira-de-investimentos/' },
+  tesouroSelic: { titulo: 'Tesouro Direto — Tesouro Selic (resgate a qualquer momento, indicado para reserva)', url: 'https://www.tesourodireto.com.br/produtos/titulos/selic' },
+  bcbCaderno: { titulo: 'Banco Central — Caderno de Educação Financeira, módulo 5: poupança ativa e reserva', url: 'https://www.bcb.gov.br/content/cidadaniafinanceira/documentos_cidadania/Cuidando_do_seu_dinheiro_Gestao_de_Financas_Pessoais/v4_modulo_5_caderno_educacao_financeira_430206_2026.pdf' },
+  portalTitulosBancarios: { titulo: 'Portal do Investidor (CVM) — Títulos bancários: liquidez e carência do CDB', url: 'https://www.gov.br/investidor/pt-br/investir/tipos-de-investimentos/titulos-bancarios' },
+  lgpd: { titulo: 'Lei 13.709/2018 — Lei Geral de Proteção de Dados Pessoais (LGPD)', url: 'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm' },
+  anpdPequenoPorte: { titulo: 'ANPD — Resolução CD/ANPD 2/2022 (agentes de tratamento de pequeno porte)', url: 'https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd/resolucao-cd-anpd-no-2-de-27-de-janeiro-de-2022' },
+  marcoCivil: { titulo: 'Lei 12.965/2014 — Marco Civil da Internet (art. 15, registros de acesso)', url: 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm' },
 } as const;
+
+export type ChaveFonte = keyof typeof FONTES;
