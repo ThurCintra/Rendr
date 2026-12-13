@@ -1,0 +1,95 @@
+---
+/** Miniquiz de fim de guia. Funciona sem JS como lista com respostas em <details>. */
+interface Pergunta { pergunta: string; opcoes: string[]; correta: number; explicacao: string }
+interface Props { perguntas: Pergunta[]; id: string }
+const { perguntas, id } = Astro.props;
+const letras = 'ABCDE';
+---
+
+<section class="quiz cartao" aria-labelledby={`${id}-titulo`} data-quiz>
+  <p class="rotulo">Teste rápido · {perguntas.length} perguntas</p>
+  <h2 id={`${id}-titulo`}>Você entendeu?</h2>
+  <ol>
+    {perguntas.map((p, i) => (
+      <li>
+        <fieldset data-correta={p.correta}>
+          <legend>{p.pergunta}</legend>
+          {p.opcoes.map((o, j) => (
+            <label class="opcao">
+              <input type="radio" name={`${id}-${i}`} value={j} />
+              <span class="letra" aria-hidden="true">{letras[j]}</span>
+              <span>{o}</span>
+            </label>
+          ))}
+          <p class="retorno" aria-live="polite"></p>
+          <details class="sem-js">
+            <summary>Ver resposta</summary>
+            <p><strong>{letras[p.correta]}) {p.opcoes[p.correta]}.</strong> {p.explicacao}</p>
+          </details>
+          <template>{p.explicacao}</template>
+        </fieldset>
+      </li>
+    ))}
+  </ol>
+  <p class="placar" aria-live="polite"></p>
+</section>
+
+<script>
+  for (const quiz of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
+    const placar = quiz.querySelector<HTMLElement>('.placar')!;
+    const grupos = [...quiz.querySelectorAll<HTMLFieldSetElement>('fieldset')];
+    quiz.classList.add('com-js');
+    const atualizarPlacar = () => {
+      const respondidas = grupos.filter((g) => g.dataset.respondida);
+      const acertos = respondidas.filter((g) => g.dataset.respondida === 'certo').length;
+      if (respondidas.length === grupos.length) {
+        placar.textContent = `Você acertou ${acertos} de ${grupos.length}. ${acertos === grupos.length ? 'Mandou bem!' : 'Releia as seções do guia e tente de novo quando quiser.'}`;
+      }
+    };
+    for (const g of grupos) {
+      const correta = Number(g.dataset.correta);
+      const retorno = g.querySelector<HTMLElement>('.retorno')!;
+      const explicacao = g.querySelector('template')!.innerHTML;
+      g.addEventListener('change', (e) => {
+        const alvo = e.target as HTMLInputElement;
+        const certo = Number(alvo.value) === correta;
+        g.dataset.respondida = certo ? 'certo' : 'errado';
+        g.querySelectorAll('.opcao').forEach((op, j) => {
+          op.classList.toggle('certa', j === correta);
+          op.classList.toggle('errada', j === Number(alvo.value) && !certo);
+        });
+        retorno.className = `retorno ${certo ? 'ok' : 'erro'}`;
+        retorno.innerHTML = `<strong>${certo ? 'Certo!' : 'Não é essa.'}</strong> ${explicacao}`;
+        atualizarPlacar();
+      });
+    }
+  }
+</script>
+
+<style>
+  .quiz { margin-top: 3rem; }
+  .quiz h2 { margin-top: 0.25rem; }
+  ol { list-style: none; padding: 0; display: grid; gap: 1.5rem; counter-reset: pergunta; }
+  li { counter-increment: pergunta; }
+  legend::before { content: counter(pergunta) '. '; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { font-weight: 700; margin-bottom: 0.6rem; padding: 0; }
+  .opcao {
+    display: flex; align-items: center; gap: 0.75rem; font-weight: 400; cursor: pointer;
+    padding: 0.6rem 0.9rem; margin: 0 0 0.4rem; border: 1px solid var(--cor-borda); border-radius: 14px;
+    transition: border-color var(--transicao), background var(--transicao);
+  }
+  .opcao:hover { border-color: var(--cor-texto); }
+  .opcao input { position: absolute; opacity: 0; pointer-events: none; }
+  .opcao:has(input:focus-visible) { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
+  .letra { display: inline-grid; place-items: center; flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; border: 1px solid currentColor; font-size: 0.8rem; font-weight: 700; }
+  .opcao.certa { border-color: var(--cor-ok); background: var(--cor-risco-baixo-fundo); }
+  .opcao.certa .letra { background: var(--cor-ok); color: var(--cor-superficie); border-color: var(--cor-ok); }
+  .opcao.errada { border-color: var(--cor-perigo); background: var(--cor-risco-alto-fundo); }
+  .retorno { margin: 0.4rem 0 0; min-height: 0; }
+  .retorno.ok strong { color: var(--cor-ok); }
+  .retorno.erro strong { color: var(--cor-perigo); }
+  .com-js .sem-js { display: none; }
+  :global(html:not(.js)) .opcao input { position: static; opacity: 1; pointer-events: auto; }
+  .placar { font-weight: 700; font-size: 1.1rem; margin: 1rem 0 0; }
+</style>

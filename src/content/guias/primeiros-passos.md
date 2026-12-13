@@ -1,7 +1,24 @@
 ---
 titulo: "Primeiros passos: como começar a investir"
 resumo: "O roteiro para sair do zero: organizar as contas, montar a reserva de emergência e fazer o primeiro investimento."
-nivel: "iniciante"
+nivel: "basico"
+quiz:
+  - pergunta: "Você tem dívida no rotativo do cartão. O que fazer antes de investir?"
+    opcoes: ["Investir em ações para pagar a dívida", "Quitar a dívida primeiro", "Abrir uma poupança"]
+    correta: 1
+    explicacao: "Nenhum investimento seguro rende os juros que dívidas como rotativo e cheque especial cobram."
+  - pergunta: "Qual é o segundo passo do guia, depois de organizar as finanças?"
+    opcoes: ["Comprar ações", "Montar a reserva de emergência", "Contratar previdência"]
+    correta: 1
+    explicacao: "A reserva de emergência vem antes de investimentos com mais risco ou prazo."
+  - pergunta: "Para a aposentadoria (longo prazo), quais exemplos o guia cita?"
+    opcoes: ["Só poupança", "Tesouro IPCA+, ações, ETFs, FIIs, previdência", "Só Tesouro Selic"]
+    correta: 1
+    explicacao: "Objetivos longos permitem investimentos que oscilam mais ou que protegem da inflação por anos."
+  - pergunta: "O que o guia diz ser mais importante que acertar o melhor investimento?"
+    opcoes: ["Investir todo mês", "Trocar de investimento sempre", "Esperar a Selic cair"]
+    correta: 0
+    explicacao: "A regularidade dos aportes, somada ao tempo, pesa muito no resultado dos juros compostos."
 fontes:
   - { titulo: "CVM — Comissão de Valores Mobiliários", url: "https://www.gov.br/cvm/pt-br" }
   - { titulo: "Banco Central — Taxa Selic", url: "https://www.bcb.gov.br/controleinflacao/taxaselic" }

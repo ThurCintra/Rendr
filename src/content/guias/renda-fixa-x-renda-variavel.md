@@ -1,7 +1,24 @@
 ---
 titulo: "Renda fixa ou renda variável?"
 resumo: "A diferença entre as duas grandes classes de investimento, os riscos de cada uma e como combiná-las."
-nivel: "iniciante"
+nivel: "basico"
+quiz:
+  - pergunta: "O que quer dizer \"fixa\" em renda fixa?"
+    opcoes: ["Que o rendimento é sempre o mesmo", "Que a regra de remuneração é conhecida na compra", "Que não há risco nenhum"]
+    correta: 1
+    explicacao: "A regra é definida na compra, mas prefixados e IPCA+ podem oscilar antes do vencimento."
+  - pergunta: "Na renda variável, o que acontece com o retorno?"
+    opcoes: ["É combinado no início", "Não há retorno combinado: pode ganhar ou perder", "É garantido pelo FGC"]
+    correta: 1
+    explicacao: "O preço é definido pelo mercado; não há promessa de retorno."
+  - pergunta: "Qual é o prazo ideal para a renda variável, segundo a tabela?"
+    opcoes: ["Curto", "Longo", "Qualquer"]
+    correta: 1
+    explicacao: "Com mais tempo, há mais chance de atravessar as quedas."
+  - pergunta: "Por que combinar renda fixa e variável?"
+    opcoes: ["Para pagar menos imposto", "Estabilidade de um lado, potencial de crescimento do outro", "Porque é obrigatório"]
+    correta: 1
+    explicacao: "A proporção entre as duas depende do seu perfil e dos seus objetivos."
 fontes:
   - { titulo: "FGC — Sobre a garantia", url: "https://fgc.org.br/sobre-garantia-fgc" }
   - { titulo: "Tesouro Direto — site oficial do Tesouro Nacional", url: "https://www.tesourodireto.com.br/" }

@@ -1,0 +1,71 @@
+---
+import Ferramenta from '@/layouts/Ferramenta.astro';
+import { FONTES } from '@/data/fontes';
+import { INDICADORES } from '@/data/indicadores';
+const p = (v: number) => (v * 100).toFixed(2).replace('.', ',');
+---
+
+<Ferramenta
+  titulo="Quanto guardar por mês para um objetivo"
+  rotulo="Planejar"
+  descricao="Informe quanto quer juntar e em quantos anos: a calculadora mostra quanto guardar por mês, em valores de hoje ou nominais."
+  fontes={[FONTES.sgsCdi, FONTES.sgsIpca, FONTES.lei11033]}
+  semente={9}
+>
+  <p slot="intro">R$ X em Y anos → quanto guardar por mês. Escolha se o valor do objetivo está em dinheiro de hoje (corrigido pela inflação) ou é um número fixo.</p>
+
+  <section class="cartao">
+    <form id="ob" class="campos">
+      <div><label for="ob-meta">Quero juntar (R$)</label><input id="ob-meta" name="meta" inputmode="decimal" value="50.000" /></div>
+      <div><label for="ob-anos">Em quantos anos</label><input id="ob-anos" name="anos" type="number" min="1" max="60" value="5" /></div>
+      <div><label for="ob-inicial">Já tenho (R$)</label><input id="ob-inicial" name="inicial" inputmode="decimal" value="0" /></div>
+      <div><label for="ob-taxa">Rentabilidade bruta (% ao ano)</label><input id="ob-taxa" name="taxa" inputmode="decimal" value={p(INDICADORES.cdi)} /></div>
+      <div><label for="ob-ipca">Inflação (% ao ano)</label><input id="ob-ipca" name="ipca" inputmode="decimal" value={p(INDICADORES.ipca)} /></div>
+      <div>
+        <label for="ob-tipo">O valor do objetivo é…</label>
+        <select id="ob-tipo" name="tipo"><option value="real">Em dinheiro de hoje (ex.: preço atual do carro)</option><option value="nominal">Um valor fixo no futuro</option></select>
+      </div>
+      <div>
+        <label for="ob-ir">Imposto de renda</label>
+        <select id="ob-ir" name="ir"><option value="sim">Descontar IR da renda fixa</option><option value="nao">Investimento isento</option></select>
+      </div>
+    </form>
+    <div class="resultados" aria-live="polite">
+      <div class="principal"><span>Guardar por mês</span><strong id="ob-pmt">—</strong></div>
+      <div><span>Valor na data, com inflação</span><strong id="ob-futuro">—</strong></div>
+      <div><span>Total que você vai depositar</span><strong id="ob-depositado">—</strong></div>
+      <div><span>Parte que vem dos juros</span><strong id="ob-juros">—</strong></div>
+    </div>
+    <p class="ajuda">
+      O IR é aproximado descontando da taxa anual a alíquota do prazo total (tabela regressiva). Aportes no fim de cada
+      mês.
+    </p>
+  </section>
+</Ferramenta>
+
+<script>
+  import { aporteNecessario } from '@/lib/calculadoras';
+  import { aliquotaIRRendaFixa } from '@/lib/impostos';
+  import { formatarMoeda, lerNumero } from '@/lib/formatar';
+
+  const form = document.querySelector<HTMLFormElement>('#ob')!;
+  const el = (id: string) => document.getElementById(id)!;
+  function calcular() {
+    const d = new FormData(form);
+    const n = (k: string) => lerNumero(String(d.get(k) ?? '')) || 0;
+    const anos = Math.min(60, Math.max(1, Math.round(n('anos'))));
+    const meses = anos * 12;
+    const ipca = n('ipca') / 100;
+    const aliquota = d.get('ir') === 'sim' ? aliquotaIRRendaFixa(anos * 365) : 0;
+    const taxaLiquida = (n('taxa') / 100) * (1 - aliquota);
+    const metaFutura = d.get('tipo') === 'real' ? n('meta') * Math.pow(1 + ipca, anos) : n('meta');
+    const pmt = aporteNecessario(metaFutura, meses, taxaLiquida, n('inicial'));
+    el('ob-pmt').textContent = formatarMoeda(pmt);
+    el('ob-futuro').textContent = formatarMoeda(metaFutura);
+    const depositado = n('inicial') + pmt * meses;
+    el('ob-depositado').textContent = formatarMoeda(depositado);
+    el('ob-juros').textContent = formatarMoeda(Math.max(0, metaFutura - depositado));
+  }
+  form.addEventListener('input', calcular);
+  calcular();
+</script>

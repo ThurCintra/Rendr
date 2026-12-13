@@ -1,23 +1,28 @@
 ---
 const links = [
+  { href: '/comecar', texto: 'Comece aqui' },
   { href: '/investimentos', texto: 'Investimentos' },
   { href: '/comparar', texto: 'Comparar' },
-  { href: '/simuladores', texto: 'Simuladores' },
-  { href: '/perfil', texto: 'Seu perfil' },
+  { href: '/ferramentas', texto: 'Ferramentas' },
   { href: '/guias', texto: 'Guias' },
   { href: '/glossario', texto: 'Glossário' },
+  { href: '/assistente', texto: 'Assistente' },
 ];
 const atual = Astro.url.pathname.replace(/\/$/, '');
 ---
 
-<header>
+<header class="topo">
   <div class="container barra">
-    <a class="marca" href="/">How<span>To</span>Invest</a>
-    <nav aria-label="Principal">
+    <a class="logo" href="/" aria-label="HowToInvest — página inicial">How<span>To</span>Invest</a>
+    <button class="abrir" type="button" aria-expanded="false" aria-controls="menu-principal">
+      <span class="sr-only">Abrir menu</span>
+      <span class="hamburguer" aria-hidden="true"></span>
+    </button>
+    <nav id="menu-principal" aria-label="Principal">
       <ul>
         {links.map((l) => (
           <li>
-            <a href={l.href} aria-current={atual.startsWith(l.href) ? 'page' : undefined}>{l.texto}</a>
+            <a href={l.href} aria-current={atual === l.href || atual.startsWith(`${l.href}/`) ? 'page' : undefined}>{l.texto}</a>
           </li>
         ))}
       </ul>
@@ -25,13 +30,89 @@ const atual = Astro.url.pathname.replace(/\/$/, '');
   </div>
 </header>
 
+<script>
+  const botao = document.querySelector<HTMLButtonElement>('.abrir')!;
+  const menu = document.querySelector<HTMLElement>('#menu-principal')!;
+  const rotulo = botao.querySelector('.sr-only')!;
+  function definir(aberto: boolean) {
+    botao.setAttribute('aria-expanded', String(aberto));
+    menu.classList.toggle('aberto', aberto);
+    rotulo.textContent = aberto ? 'Fechar menu' : 'Abrir menu';
+  }
+  botao.addEventListener('click', () => definir(botao.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && botao.getAttribute('aria-expanded') === 'true') {
+      definir(false);
+      botao.focus();
+    }
+  });
+</script>
+
 <style>
-  header { background: var(--cor-superficie); border-bottom: 1px solid var(--cor-borda); }
-  .barra { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 0.85rem; }
-  .marca { font-weight: 800; font-size: 1.25rem; text-decoration: none; color: var(--cor-texto); }
-  .marca span { color: var(--cor-primaria); }
-  ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; list-style: none; margin: 0; padding: 0; }
-  nav a { text-decoration: none; color: var(--cor-texto-suave); font-weight: 500; }
-  nav a:hover, nav a[aria-current='page'] { color: var(--cor-primaria); }
-  nav a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; }
+  .topo {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--cor-fundo) 82%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid var(--cor-borda);
+  }
+  .barra { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; }
+  .logo {
+    font-family: var(--fonte-titulo);
+    text-transform: uppercase;
+    font-size: 1.6rem;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    text-decoration: none;
+    color: var(--cor-texto);
+  }
+  .logo span { background: var(--lima); color: #15170f; padding: 0 0.12em; margin: 0 0.05em; border-radius: 0.1em; }
+  ul { display: flex; flex-wrap: wrap; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
+  nav a {
+    display: inline-block;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--cor-texto);
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: background var(--transicao);
+  }
+  nav a:hover { background: var(--cor-borda); color: var(--cor-texto); }
+  nav a[aria-current='page'] { background: var(--tinta); color: var(--papel); }
+  .abrir { display: none; }
+
+  @media (max-width: 960px) {
+    .abrir {
+      display: inline-grid;
+      place-items: center;
+      width: 2.9rem;
+      height: 2.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--cor-texto);
+      background: var(--lima);
+      cursor: pointer;
+    }
+    .hamburguer, .hamburguer::before, .hamburguer::after {
+      display: block; width: 1.1rem; height: 2px; background: #15170f; position: relative; transition: transform var(--transicao);
+    }
+    .hamburguer::before, .hamburguer::after { content: ''; position: absolute; left: 0; }
+    .hamburguer::before { top: -6px; }
+    .hamburguer::after { top: 6px; }
+    .abrir[aria-expanded='true'] .hamburguer { background: transparent; }
+    .abrir[aria-expanded='true'] .hamburguer::before { transform: translateY(6px) rotate(45deg); }
+    .abrir[aria-expanded='true'] .hamburguer::after { transform: translateY(-6px) rotate(-45deg); }
+    nav { display: none; position: absolute; inset: 100% 0 auto 0; background: var(--cor-fundo); border-bottom: 1px solid var(--cor-borda); padding: 0.75rem 1.25rem 1.25rem; }
+    nav.aberto { display: block; }
+    ul { flex-direction: column; }
+    nav a { display: block; font-size: 1.1rem; padding: 0.75rem 1rem; }
+  }
+  /* Sem JS, o menu fica sempre visível no celular. */
+  :global(html:not(.js)) .abrir { display: none; }
+  @media (max-width: 960px) {
+    :global(html:not(.js)) nav { display: block; position: static; padding: 0 0 1rem; border: 0; }
+    :global(html:not(.js)) .barra { flex-wrap: wrap; }
+  }
 </style>

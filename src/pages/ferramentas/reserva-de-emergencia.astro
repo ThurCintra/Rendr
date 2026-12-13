@@ -1,0 +1,73 @@
+---
+import Ferramenta from '@/layouts/Ferramenta.astro';
+import { FONTES } from '@/data/fontes';
+import { INDICADORES } from '@/data/indicadores';
+import { SITUACOES_RESERVA } from '@/lib/calculadoras';
+const cdi = (INDICADORES.cdi * 100).toFixed(2).replace('.', ',');
+---
+
+<Ferramenta
+  titulo="Reserva de emergência"
+  rotulo="Planejar"
+  descricao="Calcule quanto guardar de reserva de emergência a partir dos seus gastos essenciais e quanto tempo leva para chegar lá."
+  fontes={[FONTES.sgsCdi]}
+  semente={6}
+>
+  <p slot="intro">
+    Some os gastos essenciais de um mês (moradia, alimentação, transporte, saúde, contas) e veja a faixa de reserva
+    recomendada no nosso <a href="/guias/reserva-de-emergencia">guia</a>.
+  </p>
+
+  <section class="cartao">
+    <form id="re" class="campos">
+      <div><label for="re-gastos">Gastos essenciais por mês (R$)</label><input id="re-gastos" name="gastos" inputmode="decimal" value="3.000" /></div>
+      <div>
+        <label for="re-situacao">Sua situação</label>
+        <select id="re-situacao" name="situacao">
+          {Object.entries(SITUACOES_RESERVA).map(([id, s]) => <option value={id}>{s.nome} ({s.minimo} a {s.maximo} meses)</option>)}
+        </select>
+      </div>
+      <div><label for="re-guardado">Já tenho guardado (R$)</label><input id="re-guardado" name="guardado" inputmode="decimal" value="0" /></div>
+      <div><label for="re-aporte">Consigo guardar por mês (R$)</label><input id="re-aporte" name="aporte" inputmode="decimal" value="500" /></div>
+      <div>
+        <label for="re-taxa">Rendimento (% ao ano)</label><input id="re-taxa" name="taxa" inputmode="decimal" value={cdi} aria-describedby="re-taxa-ajuda" />
+        <p id="re-taxa-ajuda" class="ajuda">Preenchido com o CDI atual (Banco Central), antes de impostos.</p>
+      </div>
+    </form>
+
+    <div class="resultados" aria-live="polite">
+      <div class="principal"><span>Reserva mínima</span><strong id="re-min">—</strong></div>
+      <div><span>Reserva ideal</span><strong id="re-max">—</strong></div>
+      <div><span>Você já cobre</span><strong id="re-cobre">—</strong></div>
+      <div><span>Tempo até o mínimo</span><strong id="re-tempo">—</strong></div>
+    </div>
+    <div class="barra" aria-hidden="true"><div id="re-barra"></div></div>
+    <p class="ajuda">Onde guardar: algo seguro e com liquidez diária, como Tesouro Selic ou CDB de liquidez diária. Veja o guia.</p>
+  </section>
+</Ferramenta>
+
+<script>
+  import { mesesAteMeta, reservaEmergencia, type SituacaoReserva } from '@/lib/calculadoras';
+  import { formatarDuracao, formatarMoeda, lerNumero } from '@/lib/formatar';
+
+  const form = document.querySelector<HTMLFormElement>('#re')!;
+  const el = (id: string) => document.getElementById(id)!;
+
+  function calcular() {
+    const d = new FormData(form);
+    const n = (k: string) => lerNumero(String(d.get(k) ?? '')) || 0;
+    const r = reservaEmergencia(n('gastos'), d.get('situacao') as SituacaoReserva, n('guardado'));
+    el('re-min').textContent = `${formatarMoeda(r.alvoMinimo)} (${r.mesesMinimo} meses)`;
+    el('re-max').textContent = `${formatarMoeda(r.alvoMaximo)} (${r.mesesMaximo} meses)`;
+    el('re-cobre').textContent = `${r.mesesCobertos.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} meses`;
+    el('re-tempo').textContent = formatarDuracao(mesesAteMeta(n('guardado'), n('aporte'), n('taxa') / 100, r.alvoMinimo));
+    el('re-barra').style.width = `${Math.min(100, r.alvoMaximo ? (n('guardado') / r.alvoMaximo) * 100 : 0)}%`;
+  }
+  form.addEventListener('input', calcular);
+  calcular();
+</script>
+
+<style>
+  .barra { height: 0.75rem; border-radius: 999px; background: var(--cor-borda); overflow: hidden; }
+  .barra div { height: 100%; background: var(--lima); border-right: 2px solid var(--tinta); transition: width 300ms; }
+</style>

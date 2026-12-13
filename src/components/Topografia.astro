@@ -1,0 +1,32 @@
+---
+/** Linhas topográficas decorativas, geradas no build (sem imagem nem JS). */
+interface Props {
+  semente?: number;
+  cor?: string;
+}
+const { semente = 1, cor = 'currentColor' } = Astro.props;
+
+function curva(cx: number, cy: number, raio: number, fase: number) {
+  const pontos: string[] = [];
+  const passos = 48;
+  for (let k = 0; k <= passos; k++) {
+    const a = (k / passos) * Math.PI * 2;
+    const r = raio * (1 + 0.18 * Math.sin(3 * a + fase) + 0.09 * Math.sin(5 * a - fase * 1.7));
+    pontos.push(`${(cx + r * Math.cos(a) * 1.6).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
+  }
+  return `M${pontos.join(' L')}Z`;
+}
+
+const centros = [
+  [180 + semente * 40, 120],
+  [760 - semente * 30, 330],
+  [1180, 90 + semente * 25],
+];
+const caminhos = centros.flatMap(([cx, cy], i) =>
+  Array.from({ length: 7 }, (_, n) => curva(cx, cy, 26 + n * 24, semente + i * 1.3 + n * 0.35)),
+);
+---
+
+<svg class="topografia" viewBox="0 0 1400 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" style={`color:${cor}`}>
+  {caminhos.map((d) => <path d={d} />)}
+</svg>

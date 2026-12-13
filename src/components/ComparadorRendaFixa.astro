@@ -6,14 +6,16 @@ const pct = (v: number) => (v * 100).toFixed(2).replace('.', ',');
 <section class="cartao simulador" aria-labelledby="rf-titulo">
   <h2 id="rf-titulo">Comparador de renda fixa</h2>
   <p class="texto-suave">
-    Compare poupança, Tesouro Selic, CDB e LCI/LCA já descontando IR e IOF. Aproximação didática (dias corridos/365);
-    não inclui taxa de custódia.
+    Compare poupança, Tesouro Selic, CDB e LCI/LCA já descontando IR e IOF. O rendimento real desconta também a
+    inflação (IPCA): é quanto o seu poder de compra cresce. Aproximação didática (dias corridos/365); não inclui taxa
+    de custódia.
   </p>
   <form id="rf-form" class="campos">
     <div><label for="rf-valor">Valor (R$)</label><input id="rf-valor" name="valor" inputmode="decimal" value="10.000" /></div>
     <div><label for="rf-dias">Prazo (dias corridos)</label><input id="rf-dias" name="dias" type="number" min="1" value="365" /></div>
     <div><label for="rf-selic">Selic (% a.a.)</label><input id="rf-selic" name="selic" inputmode="decimal" value={pct(INDICADORES.selic)} /></div>
     <div><label for="rf-cdi">CDI (% a.a.)</label><input id="rf-cdi" name="cdi" inputmode="decimal" value={pct(INDICADORES.cdi)} /></div>
+    <div><label for="rf-ipca">Inflação IPCA (% a.a.)</label><input id="rf-ipca" name="ipca" inputmode="decimal" value={pct(INDICADORES.ipca)} /></div>
     <div><label for="rf-tr">TR (% a.a.)</label><input id="rf-tr" name="tr" inputmode="decimal" value={pct(INDICADORES.tr)} /></div>
     <div><label for="rf-cdb">CDB (% do CDI)</label><input id="rf-cdb" name="cdb" inputmode="decimal" value="100" /></div>
     <div><label for="rf-lci">LCI/LCA (% do CDI)</label><input id="rf-lci" name="lci" inputmode="decimal" value="90" /></div>
@@ -22,7 +24,7 @@ const pct = (v: number) => (v * 100).toFixed(2).replace('.', ',');
   <div class="tabela-rolavel">
     <table>
       <thead>
-        <tr><th scope="col">Investimento</th><th scope="col">Rendimento bruto</th><th scope="col">IR + IOF</th><th scope="col">Valor líquido</th><th scope="col">Rentab. líquida ao ano</th></tr>
+        <tr><th scope="col">Investimento</th><th scope="col">Rendimento bruto</th><th scope="col">IR + IOF</th><th scope="col">Valor líquido</th><th scope="col">Rentab. líquida ao ano</th><th scope="col">Rendimento real ao ano</th></tr>
       </thead>
       <tbody id="rf-resultado" aria-live="polite"></tbody>
     </table>
@@ -31,7 +33,7 @@ const pct = (v: number) => (v * 100).toFixed(2).replace('.', ',');
 </section>
 
 <script>
-  import { simularRendaFixa, taxaPoupancaAnual } from '@/lib/simulador';
+  import { simularRendaFixa, taxaPoupancaAnual, taxaReal } from '@/lib/simulador';
   import { aliquotaIRRendaFixa } from '@/lib/impostos';
   import { formatarMoeda, formatarPercentual, lerNumero } from '@/lib/formatar';
 
@@ -47,6 +49,7 @@ const pct = (v: number) => (v * 100).toFixed(2).replace('.', ',');
     const selic = n('selic') / 100;
     const cdi = n('cdi') / 100;
     const tr = (n('tr') || 0) / 100;
+    const ipca = (n('ipca') || 0) / 100;
     if ([valor, dias, selic, cdi, n('cdb'), n('lci')].some((v) => !Number.isFinite(v))) return;
 
     const opcoes = [
@@ -67,6 +70,7 @@ const pct = (v: number) => (v * 100).toFixed(2).replace('.', ',');
         formatarMoeda(r.ir + r.iof),
         formatarMoeda(r.valorLiquido),
         formatarPercentual(r.taxaLiquidaAnual),
+        formatarPercentual(taxaReal(r.taxaLiquidaAnual, ipca)),
       ];
       celulas.forEach((texto, i) => {
         const c = document.createElement(i === 0 ? 'th' : 'td');
@@ -91,8 +95,6 @@ const pct = (v: number) => (v * 100).toFixed(2).replace('.', ',');
 
 <style>
   .simulador h2 { margin-top: 0; }
-  .campos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); margin-bottom: 1.5rem; }
-  td { font-variant-numeric: tabular-nums; }
   tbody :global(tr.melhor) { background: var(--cor-primaria-suave); }
   tbody :global(tr.melhor th) { color: var(--cor-primaria); }
 </style>

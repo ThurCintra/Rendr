@@ -1,0 +1,76 @@
+---
+import Ferramenta from '@/layouts/Ferramenta.astro';
+import { FONTES } from '@/data/fontes';
+import { INDICADORES } from '@/data/indicadores';
+import { taxaReal } from '@/lib/simulador';
+const p = (v: number) => (v * 100).toFixed(2).replace('.', ',');
+const realAtual = taxaReal(INDICADORES.cdi, INDICADORES.ipca);
+---
+
+<Ferramenta
+  titulo="Independência financeira"
+  rotulo="Longo prazo"
+  descricao="Simulador de independência financeira pela regra dos 4%: quanto patrimônio você precisa para viver de renda e em quanto tempo chega lá."
+  fontes={[FONTES.sgsCdi, FONTES.sgsIpca]}
+  semente={10}
+>
+  <p slot="intro">
+    A “regra dos 4%” diz que, com patrimônio igual a 25 vezes o gasto anual, daria para retirar 4% ao ano, corrigidos
+    pela inflação, por cerca de 30 anos. Ela vem de estudos com dados históricos dos Estados Unidos (William Bengen,
+    1994) — use como ponto de partida, não como garantia.
+  </p>
+
+  <section class="cartao">
+    <form id="if" class="campos">
+      <div><label for="if-gasto">Gasto mensal desejado, em dinheiro de hoje (R$)</label><input id="if-gasto" name="gasto" inputmode="decimal" value="5.000" /></div>
+      <div>
+        <label for="if-retirada">Retirada anual (%)</label>
+        <input id="if-retirada" name="retirada" inputmode="decimal" value="4" aria-describedby="if-retirada-ajuda" />
+        <p id="if-retirada-ajuda" class="ajuda">Menor = mais conservador (ex.: 3% ou 3,5%).</p>
+      </div>
+      <div><label for="if-atual">Patrimônio atual (R$)</label><input id="if-atual" name="atual" inputmode="decimal" value="20.000" /></div>
+      <div><label for="if-aporte">Aporte mensal (R$)</label><input id="if-aporte" name="aporte" inputmode="decimal" value="2.000" /></div>
+      <div>
+        <label for="if-real">Rentabilidade real (% ao ano, acima do IPCA)</label>
+        <input id="if-real" name="real" inputmode="decimal" value="4" aria-describedby="if-real-ajuda" />
+        <p id="if-real-ajuda" class="ajuda">Para referência: CDI e IPCA atuais dão {p(realAtual)}% real, antes de impostos.</p>
+      </div>
+    </form>
+    <div class="resultados" aria-live="polite">
+      <div class="principal"><span>Patrimônio necessário (em dinheiro de hoje)</span><strong id="if-alvo">—</strong></div>
+      <div><span>Tempo até lá</span><strong id="if-tempo">—</strong></div>
+      <div><span>Renda mensal que o patrimônio atual sustenta</span><strong id="if-renda">—</strong></div>
+    </div>
+    <h3>Limites da regra</h3>
+    <ul class="texto-suave">
+      <li>Foi calculada com ações e títulos dos EUA; juros, inflação e impostos do Brasil são diferentes.</li>
+      <li>Supõe um horizonte de cerca de 30 anos: para quem para de trabalhar cedo, uma taxa menor é mais prudente.</li>
+      <li>Não considera imposto de renda, taxas, nem uma sequência ruim de anos logo no início das retiradas.</li>
+    </ul>
+  </section>
+</Ferramenta>
+
+<script>
+  import { independenciaFinanceira } from '@/lib/calculadoras';
+  import { formatarDuracao, formatarMoeda, lerNumero } from '@/lib/formatar';
+  const form = document.querySelector<HTMLFormElement>('#if')!;
+  const el = (id: string) => document.getElementById(id)!;
+  function calcular() {
+    const d = new FormData(form);
+    const n = (k: string) => lerNumero(String(d.get(k) ?? '')) || 0;
+    const retirada = n('retirada') / 100;
+    if (retirada <= 0) return;
+    const r = independenciaFinanceira({
+      gastoMensal: n('gasto'),
+      taxaRetirada: retirada,
+      patrimonioAtual: n('atual'),
+      aporteMensal: n('aporte'),
+      taxaRealAnual: n('real') / 100,
+    });
+    el('if-alvo').textContent = formatarMoeda(r.patrimonioAlvo);
+    el('if-tempo').textContent = formatarDuracao(r.meses);
+    el('if-renda').textContent = formatarMoeda((n('atual') * retirada) / 12);
+  }
+  form.addEventListener('input', calcular);
+  calcular();
+</script>

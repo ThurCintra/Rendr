@@ -1,81 +1,209 @@
 ---
 import Base from '@/layouts/Base.astro';
 import CartaoInvestimento from '@/components/CartaoInvestimento.astro';
+import Topografia from '@/components/Topografia.astro';
+import SeloNivel from '@/components/SeloNivel.astro';
 import { investimentosOrdenados, guiasOrdenados } from '@/lib/conteudo';
 import { CATEGORIAS } from '@/lib/taxonomia';
+import { ETAPAS, FERRAMENTAS } from '@/data/ferramentas';
+import { FONTES_INDICADORES as FI } from '@/data/indicadores';
 
 const investimentos = await investimentosOrdenados();
 const destaques = ['tesouro-selic', 'cdb', 'tesouro-ipca', 'etfs', 'fiis', 'acoes']
   .map((id) => investimentos.find((i) => i.id === id))
   .filter((i) => i !== undefined);
-const guias = (await guiasOrdenados()).slice(0, 3);
+const guias = await guiasOrdenados();
 const contagem = Object.fromEntries(
   Object.keys(CATEGORIAS).map((c) => [c, investimentos.filter((i) => i.data.categoria === c).length]),
 );
+const pct = (v: number) => `${(v * 100).toFixed(2).replace('.', ',')}%`;
+const indicadores = [
+  { nome: 'Meta Selic', valor: pct(FI.selicMeta.valor), ref: FI.selicMeta.referencia },
+  { nome: 'CDI', valor: pct(FI.cdi.valor), ref: `em ${FI.cdi.referencia}` },
+  { nome: 'IPCA', valor: pct(FI.ipca.valor), ref: FI.ipca.referencia.replace(' (IBGE)', '') },
+];
+const destaquesFerramentas = ['/ferramentas/golpe', '/ferramentas/reserva-de-emergencia', '/ferramentas/fgc', '/ferramentas/quanto-valeria', '/ferramentas/carteira-ficticia', '/assistente'];
+const faixa = ['Planejar', 'Entender', 'Escolher', 'Acompanhar', 'Sem recomendação', 'Fontes oficiais', 'Grátis'];
 ---
 
-<Base titulo="Início">
+<Base titulo="Início" larguraTotal>
   <section class="hero">
-    <h1>Aprenda a investir no Brasil, sem complicação.</h1>
-    <p class="lead">
-      Entenda como funciona cada investimento — do Tesouro Selic às ações —, quanto risco ele tem, se é de curto ou longo
-      prazo, quanto de imposto você paga e se vale a pena para o seu objetivo.
-    </p>
-    <div class="acoes">
-      <a class="botao" href="/guias/primeiros-passos">Comece por aqui</a>
-      <a class="botao secundario" href="/perfil">Descubra seu perfil</a>
+    <Topografia semente={1} cor="#3d4331" />
+    <div class="container hero-conteudo">
+      <p class="rotulo">Educação financeira · Brasil</p>
+      <h1>
+        Aprenda a <span class="marca-lima">investir</span> <br />sem complicação.
+      </h1>
+      <p class="lead">
+        Como funciona cada investimento, quanto risco ele tem, quanto de imposto você paga e se combina com o seu
+        objetivo — com dados oficiais e sem indicar produto nenhum.
+      </p>
+      <div class="acoes">
+        <a class="botao" href="/comecar">Comece aqui <span aria-hidden="true">→</span></a>
+        <a class="botao secundario claro" href="/ferramentas">Ver ferramentas</a>
+      </div>
+      <dl class="indicadores" aria-label="Indicadores oficiais">
+        {indicadores.map((i) => (
+          <div><dt>{i.nome}</dt><dd><strong>{i.valor}</strong><span>{i.ref}</span></dd></div>
+        ))}
+      </dl>
+      <p class="fonte-ind">Fonte: Banco Central do Brasil (SGS). <a href="/simuladores#fontes-titulo">Ver detalhes</a></p>
     </div>
   </section>
 
-  <section>
-    <h2>Por onde começar</h2>
-    <ol class="passos">
-      <li class="cartao"><strong>1. Reserva de emergência</strong><p>Guarde de 3 a 6 meses de gastos em algo seguro e com liquidez diária.</p><a href="/guias/reserva-de-emergencia">Ver guia</a></li>
-      <li class="cartao"><strong>2. Seu perfil</strong><p>Responda 6 perguntas e veja quanto risco faz sentido para você.</p><a href="/perfil">Fazer o teste</a></li>
-      <li class="cartao"><strong>3. Escolha os investimentos</strong><p>Compare risco, prazo, liquidez e impostos lado a lado.</p><a href="/comparar">Comparar</a></li>
-      <li class="cartao"><strong>4. Simule</strong><p>Veja quanto seu dinheiro pode render com juros compostos.</p><a href="/simuladores">Simular</a></li>
-    </ol>
-  </section>
+  <div class="faixa" aria-hidden="true">
+    <div class="faixa-trilho">
+      {[...faixa, ...faixa].map((t) => <span>{t}</span>)}
+    </div>
+  </div>
 
-  <section>
-    <h2>Investimentos mais procurados</h2>
+  <div class="container">
+    <section class="bloco revelar" aria-labelledby="h-trilha">
+      <div class="titulo-bloco">
+        <p class="rotulo">Trilha</p>
+        <h2 id="h-trilha">Por onde começar</h2>
+      </div>
+      <ol class="etapas">
+        {Object.entries(ETAPAS).map(([id, e]) => (
+          <li>
+            <a class="cartao etapa" href={`/comecar#${id}`}>
+              <span class="num">{e.numero}</span>
+              <strong>{e.nome}</strong>
+              <span class="texto-suave">{e.descricao}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="bloco revelar" aria-labelledby="h-ferramentas">
+      <div class="titulo-bloco">
+        <p class="rotulo">{FERRAMENTAS.length + 1} ferramentas</p>
+        <h2 id="h-ferramentas">Calcule antes de decidir</h2>
+      </div>
+      <div class="grade ferramentas">
+        {destaquesFerramentas.map((href) => {
+          const f = FERRAMENTAS.find((x) => x.href === href);
+          const nome = f?.nome ?? 'Assistente';
+          const descricao = f?.descricao ?? 'Pergunte e receba respostas tiradas só do conteúdo do site.';
+          return (
+            <a class="cartao ferramenta" href={href}>
+              <strong>{nome}</strong>
+              <span class="texto-suave">{descricao}</span>
+              <span class="seta" aria-hidden="true">→</span>
+            </a>
+          );
+        })}
+      </div>
+      <p><a href="/ferramentas">Ver todas as ferramentas →</a></p>
+    </section>
+  </div>
+
+  <section class="secao-escura container bloco revelar" aria-labelledby="h-invest">
+    <Topografia semente={2} cor="#3d4331" />
+    <div class="titulo-bloco">
+      <p class="rotulo">{investimentos.length} investimentos explicados</p>
+      <h2 id="h-invest">Os mais procurados</h2>
+    </div>
     <div class="grade">
       {destaques.map((i) => <CartaoInvestimento investimento={i} />)}
     </div>
-    <p><a href="/investimentos">Ver todos os {investimentos.length} investimentos →</a></p>
+    <p class="mais"><a href="/investimentos">Ver todos os {investimentos.length} investimentos →</a></p>
   </section>
 
-  <section>
-    <h2>Tipos de investimento</h2>
-    <div class="grade">
-      {Object.entries(CATEGORIAS).map(([id, c]) => (
-        <a class="cartao categoria" href={`/investimentos?categoria=${id}`}>
-          <strong>{c.nome}</strong>
-          <span class="texto-suave">{c.descricao}</span>
-          <span class="texto-suave">{contagem[id]} {contagem[id] === 1 ? 'investimento' : 'investimentos'}</span>
-        </a>
-      ))}
-    </div>
-  </section>
+  <div class="container">
+    <section class="bloco revelar" aria-labelledby="h-tipos">
+      <div class="titulo-bloco">
+        <p class="rotulo">Categorias</p>
+        <h2 id="h-tipos">Tipos de investimento</h2>
+      </div>
+      <ul class="categorias">
+        {Object.entries(CATEGORIAS).map(([id, c]) => (
+          <li>
+            <a href={`/investimentos?categoria=${id}`}>
+              <span class="nome">{c.nome}</span>
+              <span class="texto-suave">{c.descricao}</span>
+              <span class="qtd">{contagem[id]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
 
-  <section>
-    <h2>Guias</h2>
-    <div class="grade">
-      {guias.map((g) => (
-        <a class="cartao categoria" href={`/guias/${g.id}`}>
-          <strong>{g.data.titulo}</strong>
-          <span class="texto-suave">{g.data.resumo}</span>
-        </a>
-      ))}
-    </div>
-  </section>
+    <section class="bloco revelar" aria-labelledby="h-guias">
+      <div class="titulo-bloco">
+        <p class="rotulo">Guias com teste no fim</p>
+        <h2 id="h-guias">Aprenda no seu ritmo</h2>
+      </div>
+      <div class="grade">
+        {guias.map((g) => (
+          <a class="cartao guia" href={`/guias/${g.id}`}>
+            <SeloNivel nivel={g.data.nivel} />
+            <strong>{g.data.titulo}</strong>
+            <span class="texto-suave">{g.data.resumo}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
 </Base>
 
 <style>
-  .hero { padding-block: 2rem 1rem; }
-  .acoes { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
-  .passos { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
-  .passos p { margin: 0.4rem 0; color: var(--cor-texto-suave); font-size: 0.95rem; }
-  .categoria { display: flex; flex-direction: column; gap: 0.35rem; text-decoration: none; color: var(--cor-texto); }
-  .categoria:hover { border-color: var(--cor-primaria); }
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--oliva);
+    color: var(--oliva-texto);
+    padding-block: clamp(3rem, 9vw, 7rem) clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .hero .rotulo { color: var(--lima); }
+  .hero h1 { font-size: clamp(2.6rem, 11vw, 8.5rem); line-height: 1.02; margin: 0.75rem 0 1.5rem; }
+  .hero .lead { color: var(--oliva-texto); opacity: 0.9; }
+  .acoes { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 2rem; }
+  .botao.claro { color: var(--oliva-texto); border-color: var(--oliva-texto); }
+  .botao.claro:hover { background: var(--oliva-texto); color: var(--oliva); }
+  .indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 13rem)); gap: 0.75rem; margin: 3rem 0 0; }
+  .indicadores div { padding: 0.9rem 1.2rem; border: 1px solid #3d4331; border-radius: var(--raio-p); background: rgb(255 255 255 / 0.03); }
+  .indicadores dt { font-family: var(--fonte-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--oliva-suave); }
+  .indicadores dd { margin: 0.2rem 0 0; display: flex; flex-direction: column; }
+  .indicadores strong { font-family: var(--fonte-titulo); font-weight: 400; font-size: 2rem; color: var(--lima); line-height: 1.1; }
+  .indicadores span { font-size: 0.8rem; color: var(--oliva-suave); }
+  .fonte-ind { font-size: 0.8rem; color: var(--oliva-suave); margin-top: 0.75rem; }
+  .fonte-ind a { color: var(--lima); }
+
+  .bloco { margin-block: clamp(3rem, 8vw, 6rem); }
+  .titulo-bloco { margin-bottom: 1.75rem; }
+  .titulo-bloco h2 { margin: 0.25rem 0 0; font-size: clamp(2.2rem, 6vw, 4.5rem); }
+  .secao-escura .titulo-bloco .rotulo { color: var(--lima); }
+  .secao-escura :global(.cartao) { background: var(--oliva-2); }
+  .secao-escura :global(.cartao h3 a), .secao-escura :global(.cartao h3 a:hover) { color: var(--oliva-texto); }
+  .secao-escura :global(.cartao .resumo), .secao-escura :global(.cartao .categoria) { color: var(--oliva-suave); }
+  .secao-escura :global(.nivel) { color: var(--oliva-texto); border-color: var(--oliva-suave); }
+  .secao-escura :global(.etiqueta) { color: var(--oliva-suave); border-color: #3d4331; }
+  .secao-escura :global(.etiqueta.destaque) { color: var(--lima); border-color: var(--lima); }
+  .secao-escura :global(article:hover) { border-color: var(--lima); }
+  .mais { margin: 1.5rem 0 0; }
+
+  .etapas { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .etapa, .ferramenta, .guia { display: flex; flex-direction: column; gap: 0.4rem; height: 100%; text-decoration: none; color: var(--cor-texto); transition: transform var(--transicao), border-color var(--transicao); }
+  .etapa:hover, .ferramenta:hover, .guia:hover { transform: translateY(-3px); border-color: var(--cor-texto); color: var(--cor-texto); }
+  .num { font-family: var(--fonte-titulo); font-size: 3.5rem; line-height: 1; color: transparent; -webkit-text-stroke: 1px var(--cor-texto); }
+  .etapa strong, .guia strong { font-family: var(--fonte-titulo); font-weight: 400; text-transform: uppercase; font-size: 1.7rem; line-height: 1.05; }
+  .guia :global(.nivel) { align-self: flex-start; }
+  .ferramenta strong { font-size: 1.15rem; }
+  .seta { margin-top: auto; font-size: 1.4rem; transition: transform var(--transicao); }
+  .ferramenta:hover .seta { transform: translateX(6px); }
+
+  .categorias { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--cor-texto); }
+  .categorias a {
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) auto; gap: 1rem; align-items: center;
+    padding: 1.25rem 0.5rem; border-bottom: 1px solid var(--cor-borda); text-decoration: none; color: var(--cor-texto);
+    transition: background var(--transicao), padding var(--transicao);
+  }
+  .categorias a:hover { background: var(--lima); color: #15170f; padding-inline: 1rem; }
+  .categorias a:hover .texto-suave { color: #15170f; }
+  .categorias .nome { font-family: var(--fonte-titulo); text-transform: uppercase; font-size: clamp(1.6rem, 3.5vw, 2.6rem); line-height: 1; }
+  .categorias .qtd { font-family: var(--fonte-mono); font-size: 0.9rem; }
+  @media (max-width: 640px) { .categorias a { grid-template-columns: 1fr auto; } .categorias .texto-suave { grid-column: 1 / -1; grid-row: 2; } }
 </style>

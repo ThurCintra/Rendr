@@ -3,6 +3,7 @@ nome: "Poupança"
 resumo: "O investimento mais conhecido do Brasil: simples, isento de IR e garantido pelo FGC, mas costuma render menos que alternativas igualmente seguras."
 categoria: "renda-fixa"
 risco: "baixo"
+nivel: "basico"
 prazos: ["curto"]
 liquidez: "diaria"
 liquidezDetalhe: "Saque a qualquer momento, mas o rendimento só é creditado no 'aniversário' mensal do depósito."

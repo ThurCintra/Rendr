@@ -19,8 +19,9 @@ const ipcaPadrao = (INDICADORES.ipca * 100).toFixed(2).replace('.', ',');
     <div><span>Total investido</span><strong id="jc-investido">—</strong></div>
     <div><span>Juros ganhos</span><strong id="jc-juros">—</strong></div>
     <div class="principal"><span>Valor final</span><strong id="jc-final">—</strong></div>
-    <div><span>Em dinheiro de hoje</span><strong id="jc-real">—</strong></div>
+    <div><span>Em dinheiro de hoje (descontada a inflação)</span><strong id="jc-real">—</strong></div>
   </div>
+  <p class="texto-suave" id="jc-real-taxa" aria-live="polite"></p>
 
   <figure>
     <svg id="jc-grafico" viewBox="0 0 640 260" role="img" aria-labelledby="jc-grafico-desc"></svg>
@@ -32,7 +33,7 @@ const ipcaPadrao = (INDICADORES.ipca * 100).toFixed(2).replace('.', ',');
 
 <script>
   import { jurosCompostos, taxaReal } from '@/lib/simulador';
-  import { formatarMoeda, lerNumero } from '@/lib/formatar';
+  import { formatarMoeda, formatarPercentual, lerNumero } from '@/lib/formatar';
 
   const form = document.querySelector<HTMLFormElement>('#jc-form')!;
   const svg = document.querySelector<SVGSVGElement>('#jc-grafico')!;
@@ -78,6 +79,9 @@ const ipcaPadrao = (INDICADORES.ipca * 100).toFixed(2).replace('.', ',');
     el('#jc-final').textContent = formatarMoeda(fim.saldo);
     const real = jurosCompostos({ aporteInicial: n('inicial'), aporteMensal: n('mensal'), taxaAnual: taxaReal(taxa, ipca), meses: anos * 12 }).at(-1)!;
     el('#jc-real').textContent = formatarMoeda(real.saldo);
+    el('#jc-real-taxa').textContent =
+      `Rendimento real: ${formatarPercentual(taxaReal(taxa, ipca))} ao ano acima da inflação. ` +
+      `É quanto o seu poder de compra cresce, não só o número na conta.`;
     desenhar(serie);
   }
 
@@ -87,13 +91,6 @@ const ipcaPadrao = (INDICADORES.ipca * 100).toFixed(2).replace('.', ',');
 
 <style>
   .simulador h2 { margin-top: 0; }
-  .campos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
-  .resultados { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); margin-block: 1.5rem; }
-  .resultados div { display: flex; flex-direction: column; padding: 0.75rem; border-radius: 8px; background: var(--cor-fundo); }
-  .resultados span { font-size: 0.85rem; color: var(--cor-texto-suave); }
-  .resultados strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
-  .principal { background: var(--cor-primaria-suave) !important; }
-  .principal strong { color: var(--cor-primaria); }
   figure { margin: 0; }
   svg { width: 100%; height: auto; }
   svg :global(.area-saldo) { fill: var(--cor-primaria-suave); }

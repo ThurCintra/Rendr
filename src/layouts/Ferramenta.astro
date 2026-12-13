@@ -1,0 +1,31 @@
+---
+import Base from './Base.astro';
+import CabecalhoPagina from '@/components/CabecalhoPagina.astro';
+import Fontes from '@/components/Fontes.astro';
+
+interface Props {
+  titulo: string;
+  descricao: string;
+  rotulo?: string;
+  fontes: { titulo: string; url: string }[];
+  semente?: number;
+}
+const { titulo, descricao, rotulo = 'Ferramenta', fontes, semente } = Astro.props;
+---
+
+<Base titulo={titulo} descricao={descricao}>
+  <nav class="trilha texto-suave" aria-label="Trilha"><a href="/ferramentas">Ferramentas</a> › {titulo}</nav>
+  <CabecalhoPagina rotulo={rotulo} titulo={titulo} semente={semente}>
+    <slot name="intro" />
+  </CabecalhoPagina>
+  <slot />
+  <aside class="aviso-educativo texto-suave">
+    Resultado educativo e aproximado. Não é recomendação de investimento: confira as regras nas fontes oficiais abaixo.
+  </aside>
+  <Fontes fontes={fontes} />
+</Base>
+
+<style>
+  .trilha { margin: 0 0 0.75rem; font-size: 0.9rem; }
+  .aviso-educativo { margin-top: 2rem; font-size: 0.9rem; }
+</style>

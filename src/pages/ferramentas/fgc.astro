@@ -1,0 +1,154 @@
+---
+import Ferramenta from '@/layouts/Ferramenta.astro';
+import { FONTES } from '@/data/fontes';
+import dados from '@/data/gerado/conglomerados.json';
+import { LIMITE_FGC, TETO_FGC_4_ANOS } from '@/lib/calculadoras';
+import { formatarMoeda } from '@/lib/formatar';
+
+const ref = `${dados.referencia.slice(4)}/${dados.referencia.slice(0, 4)}`;
+const consultado = dados.consultadoEm.split('-').reverse().join('/');
+---
+
+<Ferramenta
+  titulo="Cobertura do FGC por conglomerado"
+  rotulo="Proteger"
+  descricao="Verifique se suas aplicações em CDB, LCI, LCA e outros produtos estão dentro do limite do FGC, somando instituições do mesmo conglomerado."
+  fontes={[FONTES.fgcGarantia, FONTES.fgcLista, FONTES.ifdata]}
+  semente={11}
+>
+  <p slot="intro">
+    O FGC garante até {formatarMoeda(LIMITE_FGC)} por CPF <strong>por instituição ou conglomerado</strong> — dois bancos do
+    mesmo grupo contam como um só. Há ainda um teto de {formatarMoeda(TETO_FGC_4_ANOS)} a cada 4 anos para pagamentos
+    a uma mesma pessoa.
+  </p>
+
+  <section class="cartao">
+    <h2>Suas aplicações</h2>
+    <p class="texto-suave">
+      Digite o nome da instituição emissora (quem emitiu o CDB, LCI, LCA…), não da corretora. A lista tem{" "}
+      {dados.instituicoes.length} bancos e financeiras ativos no cadastro do Banco Central de {ref}.
+    </p>
+    <datalist id="lista-instituicoes">
+      {dados.instituicoes.map((i) => <option value={i.nome} />)}
+    </datalist>
+    <ul id="fgc-linhas" class="linhas"></ul>
+    <button type="button" class="botao secundario" id="fgc-mais">+ Adicionar aplicação</button>
+
+    <div id="fgc-resultado" aria-live="polite"></div>
+    <p class="ajuda">
+      Conglomerado prudencial conforme o IF.data do Banco Central (cadastro de {ref}, consultado em {consultado}).
+      Grupos mudam com fusões e aquisições: confirme sempre na <a href={FONTES.fgcLista.url} rel="noopener">lista do FGC</a>.
+      Cooperativas de crédito têm outro fundo, o FGCoop, e não estão nesta lista. Tesouro Direto, ações, fundos,
+      debêntures, CRI e CRA não têm FGC.
+    </p>
+  </section>
+</Ferramenta>
+
+<template id="fgc-modelo">
+  <li class="linha">
+    <div><label>Instituição emissora<input name="instituicao" list="lista-instituicoes" autocomplete="off" /></label></div>
+    <div><label>Valor aplicado (R$)<input name="valor" inputmode="decimal" /></label></div>
+    <button type="button" class="remover" aria-label="Remover esta aplicação">×</button>
+  </li>
+</template>
+
+<script>
+  import dados from '@/data/gerado/conglomerados.json';
+  import { coberturaFGC, type Aplicacao } from '@/lib/calculadoras';
+  import { formatarMoeda, lerNumero } from '@/lib/formatar';
+
+  const porNome = new Map(dados.instituicoes.map((i) => [i.nome.toLowerCase(), i]));
+  const lista = document.querySelector<HTMLUListElement>('#fgc-linhas')!;
+  const modelo = document.querySelector<HTMLTemplateElement>('#fgc-modelo')!;
+  const saida = document.querySelector<HTMLElement>('#fgc-resultado')!;
+
+  function nomeGrupo(codigo: string) {
+    const membros = dados.instituicoes.filter((i) => i.conglomerado === codigo);
+    return membros.find((m) => m.lider)?.lider ?? membros[0]?.nome ?? codigo;
+  }
+
+  function adicionar(instituicao = '', valor = '') {
+    const li = modelo.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+    li.querySelector<HTMLInputElement>('[name=instituicao]')!.value = instituicao;
+    li.querySelector<HTMLInputElement>('[name=valor]')!.value = valor;
+    li.querySelector('.remover')!.addEventListener('click', () => {
+      li.remove();
+      calcular();
+      lista.querySelector('input')?.focus();
+    });
+    lista.append(li);
+    return li;
+  }
+
+  function calcular() {
+    const aplicacoes: Aplicacao[] = [];
+    const desconhecidas: string[] = [];
+    for (const li of lista.children) {
+      const nome = li.querySelector<HTMLInputElement>('[name=instituicao]')!.value.trim();
+      const valor = lerNumero(li.querySelector<HTMLInputElement>('[name=valor]')!.value);
+      if (!nome || !Number.isFinite(valor) || valor <= 0) continue;
+      const inst = porNome.get(nome.toLowerCase());
+      if (!inst) desconhecidas.push(nome);
+      aplicacoes.push({ instituicao: inst?.nome ?? nome, conglomerado: inst?.conglomerado ?? `?${nome.toLowerCase()}`, valor });
+    }
+    saida.replaceChildren();
+    if (!aplicacoes.length) return;
+    const r = coberturaFGC(aplicacoes);
+    const tabela = document.createElement('div');
+    tabela.className = 'tabela-rolavel';
+    tabela.innerHTML = '<table><thead><tr><th scope="col">Conglomerado</th><th scope="col">Instituições</th><th scope="col">Total</th><th scope="col">Coberto</th><th scope="col">Acima do limite</th></tr></thead><tbody></tbody></table>';
+    const corpo = tabela.querySelector('tbody')!;
+    for (const g of r.porConglomerado) {
+      const tr = document.createElement('tr');
+      const celulas = [
+        g.conglomerado.startsWith('?') ? 'Não encontrado na lista' : nomeGrupo(g.conglomerado),
+        g.instituicoes.join(', '),
+        formatarMoeda(g.total),
+        formatarMoeda(g.coberto),
+        g.descoberto > 0 ? formatarMoeda(g.descoberto) : '—',
+      ];
+      celulas.forEach((t, i) => {
+        const c = document.createElement(i === 0 ? 'th' : 'td');
+        if (i === 0) c.scope = 'row';
+        c.textContent = t;
+        if (i === 4 && g.descoberto > 0) c.className = 'perigo';
+        tr.append(c);
+      });
+      corpo.append(tr);
+    }
+    const resumo = document.createElement('p');
+    resumo.className = `sinal ${r.totalDescoberto > 0 || r.acimaDoTeto4Anos ? 'sinal-amarelo' : 'sinal-verde'}`;
+    resumo.textContent =
+      r.totalDescoberto > 0
+        ? `${formatarMoeda(r.totalDescoberto)} estão acima do limite de R$ 250 mil por conglomerado.`
+        : `Tudo dentro do limite por conglomerado (${formatarMoeda(r.totalCoberto)} cobertos).`;
+    saida.append(resumo, tabela);
+    if (r.acimaDoTeto4Anos) {
+      const p = document.createElement('p');
+      p.textContent = 'O total coberto passa de R$ 1 milhão: se mais de uma instituição quebrar em 4 anos, o FGC paga no máximo R$ 1 milhão a você nesse período.';
+      saida.append(p);
+    }
+    if (desconhecidas.length) {
+      const p = document.createElement('p');
+      p.className = 'texto-suave';
+      p.textContent = `Não encontrado: ${desconhecidas.join(', ')}. Escolha um nome da lista sugerida. Se a instituição não estiver nela, pode ser cooperativa (FGCoop) ou não ser associada ao FGC — confira no site do FGC.`;
+      saida.append(p);
+    }
+  }
+
+  adicionar();
+  adicionar();
+  lista.addEventListener('input', calcular);
+  document.querySelector('#fgc-mais')!.addEventListener('click', () => adicionar().querySelector('input')!.focus());
+</script>
+
+<style>
+  section.cartao h2 { margin-top: 0; }
+  .linhas { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.75rem; }
+  .linhas :global(.linha) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto; gap: 0.75rem; align-items: end; }
+  @media (max-width: 600px) { .linhas :global(.linha) { grid-template-columns: 1fr auto; } .linhas :global(.linha > div:first-child) { grid-column: 1 / -1; } }
+  .linhas :global(label) { font-size: 0.9rem; }
+  .linhas :global(.remover) { width: 2.9rem; height: 2.9rem; border-radius: 999px; border: 1px solid var(--cor-borda); background: transparent; color: var(--cor-texto); font-size: 1.3rem; cursor: pointer; }
+  #fgc-resultado :global(.sinal) { margin: 1.5rem 0 0.75rem; }
+  #fgc-resultado :global(.perigo) { color: var(--cor-perigo); font-weight: 700; }
+</style>

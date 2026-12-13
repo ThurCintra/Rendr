@@ -2,6 +2,7 @@
 import { getEntries, render } from 'astro:content';
 import Base from '@/layouts/Base.astro';
 import SeloRisco from '@/components/SeloRisco.astro';
+import SeloNivel from '@/components/SeloNivel.astro';
 import Etiqueta from '@/components/Etiqueta.astro';
 import CartaoInvestimento from '@/components/CartaoInvestimento.astro';
 import Fontes from '@/components/Fontes.astro';
@@ -36,6 +37,7 @@ const ficha = [
   <p class="lead">{d.resumo}</p>
   <div class="selos">
     <SeloRisco risco={d.risco} />
+    <SeloNivel nivel={d.nivel} />
     {d.prazos.map((p) => <Etiqueta>{PRAZOS[p].nome}</Etiqueta>)}
     {d.fgc && <Etiqueta destaque>Garantia do FGC</Etiqueta>}
     {d.isentoIR && <Etiqueta destaque>Isento de IR</Etiqueta>}

@@ -6,9 +6,15 @@ import Rodape from '@/components/Rodape.astro';
 interface Props {
   titulo: string;
   descricao?: string;
+  /** Páginas com seções de largura total (como a inicial) controlam o próprio espaçamento. */
+  larguraTotal?: boolean;
 }
 
-const { titulo, descricao = 'Aprenda a investir no Brasil: tipos de investimento, riscos, prazos, impostos e simuladores gratuitos.' } = Astro.props;
+const {
+  titulo,
+  descricao = 'Aprenda a investir no Brasil: tipos de investimento, riscos, prazos, impostos e simuladores gratuitos.',
+  larguraTotal = false,
+} = Astro.props;
 const tituloCompleto = titulo === 'Início' ? 'HowToInvest — aprenda a investir no Brasil' : `${titulo} | HowToInvest`;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -22,21 +28,44 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={descricao} />
     <link rel="canonical" href={canonica} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#20241a" />
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descricao} />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:type" content="website" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
-    <a class="sr-only" href="#conteudo">Pular para o conteúdo</a>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     <Cabecalho />
-    <main id="conteudo" class="container">
+    <main id="conteudo" class:list={[{ container: !larguraTotal, 'pagina-padrao': !larguraTotal }]}>
       <slot />
     </main>
     <Rodape />
+    <script>
+      // Revela seções marcadas com .revelar ao entrarem na tela.
+      const alvos = document.querySelectorAll('.revelar');
+      if ('IntersectionObserver' in window && alvos.length) {
+        const obs = new IntersectionObserver(
+          (entradas) => {
+            for (const e of entradas) {
+              if (e.isIntersecting) {
+                e.target.classList.add('visivel');
+                obs.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px' },
+        );
+        alvos.forEach((a) => obs.observe(a));
+      } else {
+        alvos.forEach((a) => a.classList.add('visivel'));
+      }
+    </script>
   </body>
 </html>
 
 <style>
-  main { padding-block: 2rem 4rem; min-height: 70vh; }
+  main { min-height: 70vh; }
+  .pagina-padrao { padding-block: clamp(1.5rem, 4vw, 3rem) 5rem; }
 </style>

@@ -1,0 +1,95 @@
+---
+import Ferramenta from '@/layouts/Ferramenta.astro';
+import { FONTES } from '@/data/fontes';
+import { INDICADORES } from '@/data/indicadores';
+import { anosParaDobrar } from '@/lib/calculadoras';
+import { taxaReal } from '@/lib/simulador';
+const p = (v: number) => (v * 100).toFixed(2).replace('.', ',');
+const real = taxaReal(INDICADORES.cdi, INDICADORES.ipca);
+const exemplos = [0.04, 0.06, 0.08, 0.1, 0.12, INDICADORES.cdi].sort((a, b) => a - b);
+---
+
+<Ferramenta
+  titulo="Quanto tempo para dobrar e para o primeiro milhão"
+  rotulo="Metas"
+  descricao="Descubra em quanto tempo o dinheiro dobra a uma taxa de juros e quanto tempo falta para juntar R$ 1 milhão, em valores nominais ou de hoje."
+  fontes={[FONTES.sgsCdi, FONTES.sgsIpca]}
+  semente={8}
+>
+  <p slot="intro">Juros compostos em duas perguntas. Os campos vêm com o CDI e o IPCA mais recentes do Banco Central.</p>
+
+  <div class="duas">
+    <section class="cartao">
+      <h2>Dobrar</h2>
+      <form id="db" class="campos">
+        <div><label for="db-taxa">Rentabilidade (% ao ano)</label><input id="db-taxa" name="taxa" inputmode="decimal" value={p(INDICADORES.cdi)} /></div>
+      </form>
+      <div class="resultados" aria-live="polite"><div class="principal"><span>Tempo para dobrar</span><strong id="db-anos">—</strong></div></div>
+      <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Tempo para dobrar em várias taxas">
+        <table>
+          <thead><tr><th scope="col">Taxa ao ano</th><th scope="col">Anos para dobrar</th></tr></thead>
+          <tbody>
+            {exemplos.map((t) => (
+              <tr><th scope="row">{p(t)}%{t === INDICADORES.cdi && ' (CDI atual)'}</th><td>{anosParaDobrar(t).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="ajuda">Atalho mental: “regra do 72” — divida 72 pela taxa (em %) e tenha uma aproximação dos anos.</p>
+    </section>
+
+    <section class="cartao">
+      <h2>Primeiro milhão</h2>
+      <form id="mi" class="campos">
+        <div><label for="mi-inicial">Já tenho (R$)</label><input id="mi-inicial" name="inicial" inputmode="decimal" value="10.000" /></div>
+        <div><label for="mi-aporte">Guardo por mês (R$)</label><input id="mi-aporte" name="aporte" inputmode="decimal" value="1.000" /></div>
+        <div><label for="mi-meta">Meta (R$)</label><input id="mi-meta" name="meta" inputmode="decimal" value="1.000.000" /></div>
+        <div><label for="mi-taxa">Rentabilidade (% ao ano)</label><input id="mi-taxa" name="taxa" inputmode="decimal" value={p(INDICADORES.cdi)} /></div>
+        <div>
+          <label for="mi-ipca">Inflação (% ao ano)</label><input id="mi-ipca" name="ipca" inputmode="decimal" value={p(INDICADORES.ipca)} aria-describedby="mi-ipca-ajuda" />
+          <p id="mi-ipca-ajuda" class="ajuda">Usada no cálculo “em dinheiro de hoje”.</p>
+        </div>
+      </form>
+      <div class="resultados" aria-live="polite">
+        <div><span>Meta nominal (número na conta)</span><strong id="mi-nominal">—</strong></div>
+        <div class="principal"><span>Meta em dinheiro de hoje</span><strong id="mi-real">—</strong></div>
+      </div>
+      <p class="ajuda">
+        “Em dinheiro de hoje” usa a rentabilidade real ({p(real)}% ao ano com os valores atuais de CDI e IPCA) e supõe
+        aportes fixos. Antes de impostos.
+      </p>
+    </section>
+  </div>
+</Ferramenta>
+
+<script>
+  import { anosParaDobrar, mesesAteMeta } from '@/lib/calculadoras';
+  import { formatarDuracao, lerNumero } from '@/lib/formatar';
+  import { taxaReal } from '@/lib/simulador';
+
+  const db = document.querySelector<HTMLFormElement>('#db')!;
+  const mi = document.querySelector<HTMLFormElement>('#mi')!;
+  const el = (id: string) => document.getElementById(id)!;
+
+  function dobrar() {
+    const t = lerNumero(String(new FormData(db).get('taxa'))) / 100;
+    const anos = anosParaDobrar(t);
+    el('db-anos').textContent = Number.isFinite(anos) ? formatarDuracao(Math.ceil(anos * 12)) : 'nunca (taxa zero ou negativa)';
+  }
+  function milhao() {
+    const d = new FormData(mi);
+    const n = (k: string) => lerNumero(String(d.get(k) ?? '')) || 0;
+    const taxa = n('taxa') / 100;
+    el('mi-nominal').textContent = formatarDuracao(mesesAteMeta(n('inicial'), n('aporte'), taxa, n('meta')));
+    el('mi-real').textContent = formatarDuracao(mesesAteMeta(n('inicial'), n('aporte'), taxaReal(taxa, n('ipca') / 100), n('meta')));
+  }
+  db.addEventListener('input', dobrar);
+  mi.addEventListener('input', milhao);
+  dobrar();
+  milhao();
+</script>
+
+<style>
+  .duas { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; }
+  .duas h2 { margin-top: 0; }
+</style>

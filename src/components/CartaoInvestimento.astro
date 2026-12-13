@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { CATEGORIAS, PRAZOS } from '@/lib/taxonomia';
 import SeloRisco from './SeloRisco.astro';
 import Etiqueta from './Etiqueta.astro';
+import SeloNivel from './SeloNivel.astro';
 
 interface Props { investimento: CollectionEntry<'investimentos'> }
 const { investimento } = Astro.props;
@@ -16,8 +17,9 @@ const d = investimento.data;
   data-prazos={d.prazos.join(' ')}
   data-fgc={String(d.fgc)}
   data-isento={String(d.isentoIR)}
+  data-nivel={d.nivel}
 >
-  <p class="categoria">{CATEGORIAS[d.categoria].nome}</p>
+  <div class="topo-cartao"><p class="categoria">{CATEGORIAS[d.categoria].nome}</p><SeloNivel nivel={d.nivel} /></div>
   <h3><a href={`/investimentos/${investimento.id}`}>{d.nome}</a></h3>
   <p class="resumo">{d.resumo}</p>
   <div class="selos">
@@ -29,11 +31,16 @@ const d = investimento.data;
 </article>
 
 <style>
-  article { display: flex; flex-direction: column; gap: 0.4rem; }
-  .categoria { margin: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cor-texto-suave); }
-  h3 { margin: 0; }
+  article { position: relative; display: flex; flex-direction: column; gap: 0.5rem; transition: transform var(--transicao), border-color var(--transicao); }
+  article:hover { transform: translateY(-3px); border-color: var(--cor-texto); }
+  .topo-cartao { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  .categoria { margin: 0; font-family: var(--fonte-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cor-texto-suave); }
+  h3 { margin: 0.25rem 0 0; font-family: var(--fonte-titulo); font-weight: 400; text-transform: uppercase; font-size: 1.7rem; letter-spacing: 0.01em; }
   h3 a { text-decoration: none; color: var(--cor-texto); }
-  h3 a:hover { color: var(--cor-primaria); }
+  /* o cartão inteiro é clicável, mantendo um único link acessível */
+  h3 a::after { content: ''; position: absolute; inset: 0; border-radius: var(--raio); }
+  h3 a:hover { color: var(--cor-texto); text-decoration: underline; text-decoration-color: var(--lima); text-decoration-thickness: 4px; }
   .resumo { margin: 0; color: var(--cor-texto-suave); font-size: 0.95rem; flex: 1; }
   .selos { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+  .selos, .topo-cartao { position: relative; z-index: 1; }
 </style>

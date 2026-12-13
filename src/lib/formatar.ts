@@ -16,3 +16,14 @@ export function lerNumero(texto: string): number {
   else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) normalizado = t.replace(/\./g, '');
   return Number(normalizado);
 }
+
+/** "3 anos e 2 meses", "1 mês", "já atingido"; null = mais de 100 anos. */
+export function formatarDuracao(meses: number | null): string {
+  if (meses === null) return 'mais de 100 anos';
+  if (meses <= 0) return 'já atingido';
+  const anos = Math.floor(meses / 12);
+  const resto = meses % 12;
+  const a = anos ? `${anos} ${anos === 1 ? 'ano' : 'anos'}` : '';
+  const m = resto ? `${resto} ${resto === 1 ? 'mês' : 'meses'}` : '';
+  return [a, m].filter(Boolean).join(' e ');
+}

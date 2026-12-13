@@ -1,12 +1,14 @@
 ---
 import Base from '@/layouts/Base.astro';
+import CabecalhoPagina from '@/components/CabecalhoPagina.astro';
 import { PERGUNTAS, ALOCACAO_SUGERIDA } from '@/lib/perfil';
 import { PERFIS } from '@/lib/taxonomia';
 ---
 
 <Base titulo="Descubra seu perfil de investidor" descricao="Questionário rápido para descobrir se você é investidor conservador, moderado ou arrojado.">
-  <h1>Descubra seu perfil de investidor</h1>
-  <p class="lead">Seis perguntas rápidas. As respostas ficam só no seu navegador.</p>
+  <CabecalhoPagina rotulo="Autoconhecimento" titulo="Descubra seu perfil de investidor">
+    <p>Seis perguntas rápidas. As respostas ficam só no seu navegador.</p>
+  </CabecalhoPagina>
 
   <form id="quiz" class="estreito">
     {PERGUNTAS.map((p, i) => (

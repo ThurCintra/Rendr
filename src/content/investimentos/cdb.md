@@ -3,6 +3,7 @@ nome: "CDB"
 resumo: "Certificado de Depósito Bancário: você empresta dinheiro a um banco e recebe juros. Tem garantia do FGC e versões com liquidez diária."
 categoria: "renda-fixa"
 risco: "baixo"
+nivel: "basico"
 prazos: ["curto", "medio"]
 liquidez: "diaria"
 liquidezDetalhe: "Depende do título: há CDBs de liquidez diária e outros que só podem ser resgatados no vencimento."

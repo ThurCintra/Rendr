@@ -3,6 +3,7 @@ nome: "Tesouro Prefixado"
 resumo: "Título público com taxa definida na compra: você sabe exatamente quanto vai receber se levar até o vencimento."
 categoria: "renda-fixa"
 risco: "baixo"
+nivel: "intermediario"
 prazos: ["medio"]
 liquidez: "diaria"
 liquidezDetalhe: "Pode vender em qualquer dia útil, mas pelo preço de mercado do dia, que pode ser menor que o valor aplicado."

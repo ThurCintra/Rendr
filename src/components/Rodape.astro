@@ -1,22 +1,88 @@
 ---
 import { INDICADORES } from '@/data/indicadores';
+import Topografia from './Topografia.astro';
 const ano = new Date().getFullYear();
+const colunas = [
+  {
+    titulo: 'Aprender',
+    links: [
+      ['/comecar', 'Comece aqui'],
+      ['/guias', 'Guias'],
+      ['/investimentos', 'Investimentos'],
+      ['/glossario', 'Glossário'],
+    ],
+  },
+  {
+    titulo: 'Calcular',
+    links: [
+      ['/simuladores', 'Simuladores'],
+      ['/ferramentas', 'Todas as ferramentas'],
+      ['/comparar', 'Comparar investimentos'],
+      ['/perfil', 'Seu perfil'],
+    ],
+  },
+  {
+    titulo: 'Proteger',
+    links: [
+      ['/ferramentas/golpe', 'Isso é golpe?'],
+      ['/ferramentas/fgc', 'Cobertura do FGC'],
+      ['/assistente', 'Assistente'],
+      ['/sobre', 'Sobre e fontes'],
+    ],
+  },
+];
 ---
 
-<footer>
+<footer class="rodape">
+  <Topografia semente={3} cor="#3d4331" />
   <div class="container">
+    <div class="colunas">
+      {colunas.map((c) => (
+        <nav aria-label={c.titulo}>
+          <p class="rotulo">{c.titulo}</p>
+          <ul>{c.links.map(([href, texto]) => <li><a href={href}>{texto}</a></li>)}</ul>
+        </nav>
+      ))}
+    </div>
     <p class="aviso">
       <strong>Aviso:</strong> o HowToInvest tem finalidade exclusivamente educativa. Nada aqui é recomendação de
       investimento. Rentabilidade passada não garante rentabilidade futura. Regras de impostos e produtos podem mudar —
       confira sempre as fontes oficiais e, se precisar, procure um profissional certificado.
     </p>
-    <p class="texto-suave">
-      <a href="/sobre">Sobre e metodologia</a> · Conteúdo revisado em {INDICADORES.atualizadoEm.split('-').reverse().join('/')} · © {ano} HowToInvest
+    <p class="marca" aria-hidden="true">HowToInvest</p>
+    <p class="pe">
+      Indicadores consultados em {INDICADORES.atualizadoEm.split('-').reverse().join('/')} · © {ano} HowToInvest
     </p>
   </div>
 </footer>
 
 <style>
-  footer { border-top: 1px solid var(--cor-borda); background: var(--cor-superficie); padding-block: 1.5rem; font-size: 0.9rem; }
-  .aviso { max-width: 56rem; }
+  .rodape {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--oliva);
+    color: var(--oliva-texto);
+    padding-block: 4rem 2rem;
+    font-size: 0.95rem;
+    margin-top: 2rem;
+  }
+  .colunas { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+  .rotulo { color: var(--lima); margin: 0 0 0.5rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+  a { color: var(--oliva-texto); text-decoration: none; }
+  a:hover { color: var(--lima); text-decoration: underline; }
+  .aviso { max-width: 52rem; color: var(--oliva-suave); margin-top: 2.5rem; }
+  .marca {
+    font-family: var(--fonte-titulo);
+    text-transform: uppercase;
+    font-size: clamp(3.5rem, 15vw, 13rem);
+    line-height: 0.85;
+    margin: 2rem 0 1rem;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--oliva-suave);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .pe { color: var(--oliva-suave); margin: 0; }
 </style>

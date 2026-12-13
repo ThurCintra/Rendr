@@ -1,0 +1,24 @@
+---
+import { NIVEIS, type Nivel } from '@/lib/taxonomia';
+interface Props { nivel: Nivel }
+const { nivel } = Astro.props;
+const info = NIVEIS[nivel];
+---
+
+<span class:list={['nivel', `nivel-${nivel}`]} title={info.descricao}>
+  <span class="barras" aria-hidden="true">{[1, 2, 3].map((n) => <i class:list={{ cheia: n <= info.ordem }} />)}</span>
+  <span><span class="sr-only">Nível </span>{info.nome}</span>
+</span>
+
+<style>
+  .nivel {
+    display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 600;
+    padding: 0.15rem 0.6rem; border-radius: 999px; border: 1px solid var(--cor-texto); color: var(--cor-texto); white-space: nowrap;
+  }
+  .barras { display: inline-flex; align-items: flex-end; gap: 2px; height: 0.8rem; }
+  i { display: block; width: 3px; border-radius: 1px; background: var(--cor-borda); }
+  i:nth-child(1) { height: 40%; }
+  i:nth-child(2) { height: 70%; }
+  i:nth-child(3) { height: 100%; }
+  i.cheia { background: currentColor; }
+</style>

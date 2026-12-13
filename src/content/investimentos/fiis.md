@@ -3,6 +3,7 @@ nome: "Fundos Imobiliários (FIIs)"
 resumo: "Fundos negociados na bolsa que investem em imóveis ou títulos imobiliários e distribuem renda mensal, em geral isenta de IR."
 categoria: "renda-variavel"
 risco: "medio"
+nivel: "intermediario"
 prazos: ["medio", "longo"]
 liquidez: "d-mais"
 liquidezDetalhe: "Vende no pregão; liquidação em D+2. Fundos pequenos podem ter pouca negociação."

@@ -33,10 +33,18 @@ export const PERFIS = {
   arrojado: { nome: 'Arrojado', descricao: 'Tolera quedas fortes no curto prazo mirando ganhos no longo prazo.' },
 } as const;
 
+/** Nível de conhecimento esperado para entender o conteúdo (não é nível de risco). */
+export const NIVEIS = {
+  basico: { nome: 'Básico', descricao: 'Para quem está começando: sem pré-requisitos.', ordem: 1 },
+  intermediario: { nome: 'Intermediário', descricao: 'Pede noções de renda fixa, impostos e risco.', ordem: 2 },
+  avancado: { nome: 'Avançado', descricao: 'Exige entender oscilação de preços, impostos próprios e análise do ativo.', ordem: 3 },
+} as const;
+
 export type Categoria = keyof typeof CATEGORIAS;
 export type Risco = keyof typeof RISCOS;
 export type Prazo = keyof typeof PRAZOS;
 export type Liquidez = keyof typeof LIQUIDEZ;
 export type Perfil = keyof typeof PERFIS;
+export type Nivel = keyof typeof NIVEIS;
 
 export const chaves = <T extends object>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];

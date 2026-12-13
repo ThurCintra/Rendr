@@ -3,6 +3,7 @@ nome: "Previdência privada (PGBL e VGBL)"
 resumo: "Fundos voltados à aposentadoria com vantagens fiscais e sucessórias. O PGBL permite deduzir contribuições do IR; o VGBL tributa só o rendimento."
 categoria: "previdencia"
 risco: "medio"
+nivel: "intermediario"
 prazos: ["longo"]
 liquidez: "d-mais"
 liquidezDetalhe: "Resgates após a carência do plano, geralmente em alguns dias úteis. Resgates cedo na tabela regressiva pagam até 35% de IR."

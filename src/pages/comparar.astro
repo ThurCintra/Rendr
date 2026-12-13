@@ -1,5 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
+import CabecalhoPagina from '@/components/CabecalhoPagina.astro';
 import SeloRisco from '@/components/SeloRisco.astro';
 import { investimentosOrdenados } from '@/lib/conteudo';
 import { CATEGORIAS, LIQUIDEZ, PRAZOS } from '@/lib/taxonomia';
@@ -8,8 +9,9 @@ const investimentos = await investimentosOrdenados();
 ---
 
 <Base titulo="Comparar investimentos" descricao="Tabela comparativa dos investimentos no Brasil: risco, prazo, liquidez, garantia e Imposto de Renda.">
-  <h1>Comparar investimentos</h1>
-  <p class="lead">Todos os investimentos lado a lado. Marque alguns para ver só a comparação entre eles.</p>
+  <CabecalhoPagina rotulo="Escolher" titulo="Comparar investimentos">
+    <p>Todos os investimentos lado a lado. Marque alguns para ver só a comparação entre eles.</p>
+  </CabecalhoPagina>
 
   <div class="controles">
     <button type="button" class="botao secundario" id="limpar">Mostrar todos</button>

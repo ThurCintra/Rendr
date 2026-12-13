@@ -1,0 +1,21 @@
+---
+/** Cabeçalho escuro das páginas internas, com linhas topográficas. */
+import Topografia from './Topografia.astro';
+interface Props { rotulo?: string; titulo: string; semente?: number }
+const { rotulo, titulo, semente = 2 } = Astro.props;
+---
+
+<header class="secao-escura cabecalho-pagina">
+  <Topografia semente={semente} cor="#3d4331" />
+  {rotulo && <p class="rotulo">{rotulo}</p>}
+  <h1>{titulo}</h1>
+  <div class="intro"><slot /></div>
+</header>
+
+<style>
+  .cabecalho-pagina { margin-bottom: 2.5rem; }
+  .rotulo { color: var(--lima) !important; margin: 0 0 0.75rem; }
+  h1 { max-width: 18ch; }
+  .intro { max-width: 46rem; font-size: clamp(1.05rem, 1.5vw, 1.2rem); color: var(--oliva-texto); }
+  .intro :global(p) { margin: 0.5rem 0 0; }
+</style>

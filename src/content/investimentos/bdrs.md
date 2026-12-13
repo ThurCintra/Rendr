@@ -3,6 +3,7 @@ nome: "BDRs"
 resumo: "Recibos negociados na B3 que representam ações de empresas estrangeiras, como Apple ou Microsoft. Forma simples de investir no exterior em reais."
 categoria: "renda-variavel"
 risco: "alto"
+nivel: "avancado"
 prazos: ["longo"]
 liquidez: "d-mais"
 liquidezDetalhe: "Vende no pregão da B3; liquidação em D+2. Alguns BDRs têm pouca negociação."

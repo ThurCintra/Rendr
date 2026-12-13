@@ -2,6 +2,27 @@
 titulo: "Impostos sobre investimentos no Brasil"
 resumo: "Tabela regressiva, IOF, come-cotas, isenções e como declarar: um resumo do que você paga em cada investimento."
 nivel: "intermediario"
+quiz:
+  - pergunta: "Qual a alíquota de IR de um CDB resgatado depois de 2 anos (mais de 720 dias)?"
+    opcoes: ["22,5%", "17,5%", "15%"]
+    correta: 2
+    explicacao: "Na tabela regressiva, acima de 720 dias a alíquota é de 15% sobre o lucro."
+  - pergunta: "Quando há IOF sobre o rendimento da renda fixa?"
+    opcoes: ["Em resgates antes de 30 dias", "Sempre", "Só acima de R$ 20 mil"]
+    correta: 0
+    explicacao: "O IOF começa em 96% do rendimento no 1º dia e zera no 30º."
+  - pergunta: "Vender até R$ 20 mil por mês em ações (operações comuns) é…"
+    opcoes: ["Tributado em 15%", "Isento de IR", "Tributado em 20%"]
+    correta: 1
+    explicacao: "A isenção vale para ações em operações comuns; não vale para ETFs, FIIs ou day trade."
+  - pergunta: "Quem calcula e paga o imposto na renda variável?"
+    opcoes: ["A corretora, sempre", "O próprio investidor, via DARF", "O banco onde está o dinheiro"]
+    correta: 1
+    explicacao: "O DARF vence no último dia útil do mês seguinte à venda com lucro."
+  - pergunta: "Em que meses acontece o come-cotas?"
+    opcoes: ["Janeiro e julho", "Maio e novembro", "Só no resgate"]
+    correta: 1
+    explicacao: "Fundos de renda fixa e multimercado antecipam o IR em maio e novembro; fundos de ações não têm come-cotas."
 fontes:
   - { titulo: "Receita Federal — Perguntas e Respostas do IRPF", url: "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/dirpf" }
   - { titulo: "Receita Federal — Orientação tributária: fundos de investimento", url: "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/manuais/orientacao-tributaria/fundosdeinvestimento" }

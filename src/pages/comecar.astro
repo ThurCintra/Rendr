@@ -1,0 +1,76 @@
+---
+import Base from '@/layouts/Base.astro';
+import CabecalhoPagina from '@/components/CabecalhoPagina.astro';
+import { ETAPAS, FERRAMENTAS } from '@/data/ferramentas';
+
+const passos = {
+  planejar: [
+    { href: '/guias/primeiros-passos', texto: 'Guia: primeiros passos', detalhe: 'Organize as contas e quite dívidas caras antes de investir.' },
+    { href: '/guias/reserva-de-emergencia', texto: 'Guia: reserva de emergência', detalhe: 'Quanto guardar e onde deixar o dinheiro dos imprevistos.' },
+  ],
+  entender: [
+    { href: '/guias/renda-fixa-x-renda-variavel', texto: 'Guia: renda fixa × renda variável', detalhe: 'A diferença entre emprestar e virar sócio.' },
+    { href: '/guias/impostos-sobre-investimentos', texto: 'Guia: impostos sobre investimentos', detalhe: 'IR regressivo, IOF, isenções e come-cotas.' },
+    { href: '/glossario', texto: 'Glossário', detalhe: 'CDI, Selic, FGC, liquidez e outros termos em português claro.' },
+  ],
+  escolher: [
+    { href: '/perfil', texto: 'Descubra seu perfil', detalhe: 'Seis perguntas sobre prazo, objetivo e tolerância a perdas.' },
+    { href: '/investimentos', texto: 'Tipos de investimento', detalhe: 'Filtre por risco, prazo, nível e imposto.' },
+    { href: '/comparar', texto: 'Comparar lado a lado', detalhe: 'Risco, liquidez, garantia e IR de cada tipo.' },
+  ],
+  acompanhar: [
+    { href: '/assistente', texto: 'Tire dúvidas com o assistente', detalhe: 'Respostas tiradas do conteúdo do site, com link para a fonte.' },
+  ],
+} as const;
+---
+
+<Base titulo="Comece aqui" descricao="Trilha em 4 etapas para começar a investir: planejar, entender, escolher e acompanhar.">
+  <CabecalhoPagina rotulo="Trilha em 4 etapas" titulo="Por onde começar">
+    <p>Siga as etapas na ordem. Cada uma tem guias para ler e ferramentas para calcular. Leva poucas horas, no seu ritmo.</p>
+  </CabecalhoPagina>
+
+  <ol class="trilha">
+    {Object.entries(ETAPAS).map(([id, e]) => (
+      <li class="etapa revelar" id={id}>
+        <div class="marcador" aria-hidden="true">{e.numero}</div>
+        <div class="corpo">
+          <h2>{e.nome}</h2>
+          <p class="lead">{e.descricao}</p>
+          <ul class="itens">
+            {passos[id as keyof typeof passos].map((p) => (
+              <li><a href={p.href}>{p.texto}</a><span class="texto-suave"> — {p.detalhe}</span></li>
+            ))}
+            {FERRAMENTAS.filter((f) => f.etapa === id).map((f) => (
+              <li><a href={f.href}>{f.nome}</a><span class="texto-suave"> — {f.descricao}</span></li>
+            ))}
+          </ul>
+          {id === 'acompanhar' && (
+            <p class="texto-suave">
+              Revise a carteira quando sua vida mudar (emprego, filhos, objetivos) ou uma vez por ano. Mudar de
+              investimento toda hora costuma custar caro em imposto e taxas.
+            </p>
+          )}
+        </div>
+      </li>
+    ))}
+  </ol>
+</Base>
+
+<style>
+  .trilha { list-style: none; padding: 0; margin: 0; position: relative; }
+  .trilha::before { content: ''; position: absolute; left: 2.25rem; top: 1rem; bottom: 1rem; width: 2px; background: var(--cor-borda); }
+  .etapa { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1.25rem; padding-bottom: 2.5rem; position: relative; }
+  .marcador {
+    width: 4.5rem; height: 4.5rem; border-radius: 50%; display: grid; place-items: center; z-index: 1;
+    background: var(--lima); color: #15170f; border: 1px solid #15170f; font-family: var(--fonte-titulo); font-size: 1.6rem;
+  }
+  .corpo { background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--raio); padding: clamp(1.25rem, 3vw, 2rem); }
+  h2 { margin-top: 0; }
+  .itens { padding-left: 1.1rem; display: grid; gap: 0.4rem; }
+  .itens a { font-weight: 700; }
+  @media (max-width: 560px) {
+    .trilha::before { left: 1.5rem; }
+    .etapa { grid-template-columns: 3rem minmax(0, 1fr); gap: 0.75rem; }
+    .marcador { width: 3rem; height: 3rem; font-size: 1.1rem; }
+  }
+</style>

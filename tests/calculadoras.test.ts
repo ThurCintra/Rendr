@@ -141,3 +141,14 @@ describe('séries históricas', () => {
     expect(r.evolucao).toHaveLength(4);
   });
 });
+
+import { formatarDuracao } from '../src/lib/formatar';
+describe('formatarDuracao', () => {
+  it('escreve anos e meses em português', () => {
+    expect(formatarDuracao(1)).toBe('1 mês');
+    expect(formatarDuracao(12)).toBe('1 ano');
+    expect(formatarDuracao(38)).toBe('3 anos e 2 meses');
+    expect(formatarDuracao(0)).toBe('já atingido');
+    expect(formatarDuracao(null)).toBe('mais de 100 anos');
+  });
+});

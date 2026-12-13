@@ -3,6 +3,7 @@ nome: "LCI e LCA"
 resumo: "Letras de Crédito Imobiliário e do Agronegócio: parecidas com o CDB, garantidas pelo FGC e isentas de Imposto de Renda para pessoa física."
 categoria: "renda-fixa"
 risco: "baixo"
+nivel: "basico"
 prazos: ["curto", "medio"]
 liquidez: "vencimento"
 liquidezDetalhe: "Há prazo mínimo por regra do CMN: 6 meses para LCI e LCA sem correção por índice de preços (Resolução CMN 5.215/2025); mais longo nas atreladas à inflação (12 meses na LCA, 36 meses na LCI com correção mensal). Depois disso, depende do título."

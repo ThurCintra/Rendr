@@ -1,0 +1,159 @@
+---
+import Ferramenta from '@/layouts/Ferramenta.astro';
+import { FONTES } from '@/data/fontes';
+import series from '@/data/gerado/series-mensais.json';
+
+const nomeMes = (k: string) => {
+  const [a, m] = k.split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1, 1)).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric', timeZone: 'UTC' }).replace('.', '');
+};
+const meses = series.meses;
+const ultimo = meses.length - 1;
+const ATIVOS = [
+  { id: 'cdi', nome: 'Renda fixa pós-fixada (100% do CDI)', peso: 60 },
+  { id: 'poupanca', nome: 'Poupança', peso: 0 },
+  { id: 'ibovespa', nome: 'Ações (Ibovespa)', peso: 40 },
+];
+---
+
+<Ferramenta
+  titulo="Carteira fictícia"
+  rotulo="Praticar sem risco"
+  descricao="Monte uma carteira de mentira com renda fixa, poupança e ações e veja como ela teria se saído com dados históricos reais do Banco Central e da B3."
+  fontes={[FONTES.sgsCdi, FONTES.sgsPoupanca, FONTES.ibovespa, FONTES.sgsIpca]}
+  semente={13}
+>
+  <p slot="intro">
+    Escolha quanto colocar em cada tipo de investimento e uma data de início. Nenhum dinheiro de verdade é usado: a
+    simulação usa o que de fato aconteceu com o CDI, a poupança e o Ibovespa. A carteira fica salva só neste navegador.
+  </p>
+
+  <section class="cartao">
+    <form id="cf">
+      <div class="campos">
+        <div><label for="cf-valor">Valor inicial (R$)</label><input id="cf-valor" name="valor" inputmode="decimal" value="10.000" /></div>
+        <div>
+          <label for="cf-de">Começar em</label>
+          <select id="cf-de" name="de">{meses.slice(0, -1).map((m, i) => <option value={i} selected={m === '2016-01'}>{nomeMes(m)}</option>)}</select>
+        </div>
+        <div>
+          <label for="cf-ate">Terminar em</label>
+          <select id="cf-ate" name="ate">{meses.map((m, i) => <option value={i} selected={i === ultimo}>{nomeMes(m)}</option>)}</select>
+        </div>
+      </div>
+      <fieldset class="pesos">
+        <legend>Divisão da carteira (%)</legend>
+        {ATIVOS.map((a) => (
+          <div class="peso">
+            <label for={`cf-${a.id}`}>{a.nome}</label>
+            <input id={`cf-${a.id}`} name={a.id} type="range" min="0" max="100" step="5" value={a.peso} aria-describedby={`cf-${a.id}-valor`} />
+            <output id={`cf-${a.id}-valor`} for={`cf-${a.id}`}>{a.peso}%</output>
+          </div>
+        ))}
+        <p id="cf-soma" class="ajuda" aria-live="polite"></p>
+      </fieldset>
+    </form>
+
+    <div class="resultados" aria-live="polite">
+      <div class="principal"><span>Valor final</span><strong id="cf-final">—</strong></div>
+      <div><span>Mesmo valor corrigido pela inflação</span><strong id="cf-ipca">—</strong></div>
+      <div><span>Maior queda no caminho</span><strong id="cf-queda">—</strong></div>
+      <div><span>Ganho acima da inflação</span><strong id="cf-real">—</strong></div>
+    </div>
+    <figure>
+      <svg id="cf-grafico" viewBox="0 0 640 240" role="img" aria-label="Evolução da carteira mês a mês"></svg>
+      <figcaption class="texto-suave"><span class="legenda carteira"></span> Sua carteira &nbsp; <span class="legenda inflacao"></span> Valor inicial corrigido pelo IPCA</figcaption>
+    </figure>
+    <p class="ajuda">
+      Simplificações: compra no início e não rebalanceia; sem impostos, taxas nem custos. O Ibovespa aqui é o índice de
+      preços (fechamento do último pregão de cada mês, B3), sem dividendos — o retorno real das ações tende a ser maior.
+      Rentabilidade passada não garante rentabilidade futura.
+    </p>
+  </section>
+</Ferramenta>
+
+<script>
+  import series from '@/data/gerado/series-mensais.json';
+  import { fatorAcumulado, seriePoupanca, simularCarteira } from '@/lib/calculadoras';
+  import { formatarMoeda, formatarPercentual, lerNumero } from '@/lib/formatar';
+
+  const CHAVE = 'howtoinvest:carteira-ficticia';
+  const form = document.querySelector<HTMLFormElement>('#cf')!;
+  const el = (id: string) => document.getElementById(id)!;
+  const ativos = ['cdi', 'poupanca', 'ibovespa'] as const;
+
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE) ?? 'null') as Record<string, string> | null;
+    if (salvo) for (const [k, v] of Object.entries(salvo)) {
+      const campo = form.elements.namedItem(k) as HTMLInputElement | HTMLSelectElement | null;
+      if (campo) campo.value = v;
+    }
+  } catch {
+    /* armazenamento indisponível: segue com os valores padrão */
+  }
+
+  function desenhar(carteira: number[], inflacao: number[]) {
+    const svg = el('cf-grafico');
+    const L = 640, A = 240, m = { e: 64, d: 12, t: 12, b: 24 };
+    const max = Math.max(...carteira, ...inflacao) * 1.05;
+    const min = Math.min(...carteira, ...inflacao) * 0.95;
+    const x = (i: number) => m.e + (i / Math.max(1, carteira.length - 1)) * (L - m.e - m.d);
+    const y = (v: number) => A - m.b - ((v - min) / (max - min || 1)) * (A - m.t - m.b);
+    const linha = (s: number[]) => s.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const marcas = [min, (min + max) / 2, max]
+      .map((v) => `<text x="${m.e - 6}" y="${y(v) + 4}" text-anchor="end">${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil</text>`)
+      .join('');
+    svg.innerHTML = `<path d="${linha(inflacao)}" class="l-inflacao"/><path d="${linha(carteira)}" class="l-carteira"/>${marcas}`;
+  }
+
+  function calcular() {
+    const d = new FormData(form);
+    const valor = lerNumero(String(d.get('valor')));
+    let de = Number(d.get('de'));
+    let ate = Number(d.get('ate'));
+    if (ate < de) [de, ate] = [ate, de];
+    const pesos = ativos.map((a) => ({ ativo: a, peso: Number(d.get(a)) }));
+    for (const p of pesos) el(`cf-${p.ativo}-valor`).textContent = `${p.peso}%`;
+    const soma = pesos.reduce((s, p) => s + p.peso, 0);
+    el('cf-soma').textContent = soma === 100 ? 'Total: 100%.' : `Total: ${soma}%. Os pesos são ajustados para somar 100%.`;
+    try { localStorage.setItem(CHAVE, JSON.stringify(Object.fromEntries(d))); } catch { /* sem armazenamento */ }
+    if (!Number.isFinite(valor) || valor <= 0 || soma === 0) return;
+
+    const s = series.series;
+    const r = simularCarteira(
+      { cdi: s.cdi, ibovespa: s.ibovespa, poupanca: seriePoupanca(series.meses, s.poupancaAntiga, s.poupancaNova, de) },
+      pesos,
+      valor,
+      de,
+      ate,
+    );
+    const inflacao = [valor];
+    for (let k = de; k <= ate; k++) inflacao.push(inflacao.at(-1)! * (1 + (s.ipca[k] ?? 0)));
+    const fIpca = fatorAcumulado(s.ipca, de, ate) ?? 1;
+    el('cf-final').textContent = formatarMoeda(r.final);
+    el('cf-ipca').textContent = formatarMoeda(valor * fIpca);
+    el('cf-queda').textContent = r.maiorQueda < 0 ? formatarPercentual(r.maiorQueda) : 'nenhuma';
+    el('cf-real').textContent = formatarPercentual(r.final / (valor * fIpca) - 1);
+    desenhar(r.evolucao.map((e) => e.total), inflacao);
+  }
+  form.addEventListener('input', calcular);
+  calcular();
+</script>
+
+<style>
+  .pesos { border: 1px solid var(--cor-borda); border-radius: var(--raio-p); padding: 1rem 1.25rem; margin: 0; }
+  legend { font-weight: 700; padding: 0 0.4rem; }
+  .peso { display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, 2fr) 3.5rem; gap: 0.75rem; align-items: center; margin-block: 0.5rem; }
+  @media (max-width: 600px) { .peso { grid-template-columns: 1fr 3.5rem; } .peso label { grid-column: 1 / -1; } }
+  .peso label { margin: 0; font-weight: 500; }
+  input[type='range'] { min-height: 0; padding: 0; border: 0; background: transparent; accent-color: var(--lima-escuro); }
+  output { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
+  figure { margin: 0; }
+  svg { width: 100%; height: auto; }
+  svg :global(.l-carteira) { fill: none; stroke: var(--cor-texto); stroke-width: 2.5; }
+  svg :global(.l-inflacao) { fill: none; stroke: var(--cor-risco-medio); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  svg :global(text) { fill: var(--cor-texto-suave); font-size: 11px; }
+  .legenda { display: inline-block; width: 1.2rem; height: 3px; vertical-align: middle; }
+  .legenda.carteira { background: var(--cor-texto); }
+  .legenda.inflacao { background: var(--cor-risco-medio); }
+</style>

@@ -1,5 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
+import CabecalhoPagina from '@/components/CabecalhoPagina.astro';
 import { GLOSSARIO } from '@/data/glossario';
 
 const termos = [...GLOSSARIO].sort((a, b) => a.termo.localeCompare(b.termo, 'pt-BR'));
@@ -7,8 +8,9 @@ const slug = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
 ---
 
 <Base titulo="Glossário" descricao="Glossário de termos de investimento: CDI, Selic, FGC, IPCA, come-cotas e mais.">
-  <h1>Glossário</h1>
-  <p class="lead">Os termos do mercado financeiro explicados em português claro.</p>
+  <CabecalhoPagina rotulo="Aprender" titulo="Glossário">
+    <p>Os termos do mercado financeiro explicados em português claro.</p>
+  </CabecalhoPagina>
   <div class="estreito">
     <label for="busca">Buscar termo</label>
     <input id="busca" type="search" placeholder="Ex.: CDI, liquidez, FGC" autocomplete="off" />

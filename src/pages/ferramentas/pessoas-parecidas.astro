@@ -1,0 +1,137 @@
+---
+import Ferramenta from '@/layouts/Ferramenta.astro';
+import { DESTAQUES_RV_B3, FAIXAS_ETARIAS_B3, FONTE_B3, SALDO_MEDIO_RV_B3, VISAO_GERAL_B3 } from '@/data/investidores-b3';
+import { formatarMoeda } from '@/lib/formatar';
+
+const pct = (v: number) => `${Math.round(v * 100)}%`;
+const milhoes = (v: number) => `${(v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} milhões`;
+const maxSaldo = Math.max(...Object.values(SALDO_MEDIO_RV_B3).flatMap((g) => Object.values(g)));
+---
+
+<Ferramenta
+  titulo="Como investem pessoas parecidas com você"
+  rotulo="Dados públicos da B3"
+  descricao="O que os dados públicos da B3 mostram sobre investidores pessoas físicas por idade e gênero — e o que eles não mostram."
+  fontes={[FONTE_B3]}
+  semente={14}
+>
+  <p slot="intro">
+    A B3 publica quantas pessoas investem e quanto têm guardado, por idade e gênero. Ela <strong>não</strong> publica
+    quais produtos cada perfil escolhe nem em que proporção — então não dá para dizer “pessoas como você compram X”.
+    Mostramos só o que os dados permitem. Referência: {FONTE_B3.referencia}.
+  </p>
+
+  <section class="cartao">
+    <h2>Escolha seu grupo</h2>
+    <form id="pp" class="campos">
+      <div>
+        <label for="pp-genero">Gênero</label>
+        <select id="pp-genero" name="genero"><option value="mulheres">Mulher</option><option value="homens">Homem</option></select>
+      </div>
+      <div>
+        <label for="pp-idade">Faixa etária</label>
+        <select id="pp-idade" name="idade">{FAIXAS_ETARIAS_B3.map((f, i) => <option value={f} selected={i === 2}>{f}</option>)}</select>
+      </div>
+    </form>
+    <div class="resultados" aria-live="polite">
+      <div class="principal"><span>Saldo médio em renda variável no seu grupo</span><strong id="pp-saldo">—</strong></div>
+      <div><span>Mesmo grupo de idade, outro gênero</span><strong id="pp-outro">—</strong></div>
+    </div>
+    <p class="ajuda">
+      Saldo <em>médio</em> em custódia na renda variável em 2026 (página 47 do estudo), lido dos rótulos do gráfico e
+      arredondado para o milhar. A média é puxada para cima por quem tem muito: a mediana de toda a renda variável é
+      bem menor, {formatarMoeda(VISAO_GERAL_B3[0].saldoMediano)}.
+    </p>
+
+    <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Saldo médio por idade e gênero">
+      <table>
+        <caption class="sr-only">Saldo médio em renda variável por faixa etária e gênero, 2026</caption>
+        <thead><tr><th scope="col">Faixa etária</th><th scope="col">Mulheres</th><th scope="col">Homens</th></tr></thead>
+        <tbody>
+          {FAIXAS_ETARIAS_B3.map((f) => (
+            <tr data-faixa={f}>
+              <th scope="row">{f}</th>
+              {(['mulheres', 'homens'] as const).map((g) => (
+                <td data-genero={g}>
+                  <span class="barra" style={`--w:${(SALDO_MEDIO_RV_B3[g][f] / maxSaldo) * 100}%`} aria-hidden="true"></span>
+                  {formatarMoeda(SALDO_MEDIO_RV_B3[g][f])}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="numeros">
+    <h2>Outros números do estudo</h2>
+    <div class="grade">
+      {VISAO_GERAL_B3.map((v) => (
+        <div class="cartao">
+          <p class="rotulo">{v.produto}</p>
+          <p class="grande">{milhoes(v.investidores)}</p>
+          <p class="texto-suave">de pessoas físicas, com saldo mediano de {formatarMoeda(v.saldoMediano)} (p. {v.pagina}).</p>
+        </div>
+      ))}
+      <div class="cartao">
+        <p class="rotulo">Idade na renda variável</p>
+        <p class="grande">{pct(DESTAQUES_RV_B3.idade[1].percentual)}</p>
+        <p class="texto-suave">têm de 25 a 39 anos — a maior faixa (p. {DESTAQUES_RV_B3.paginaIdade}).</p>
+      </div>
+      <div class="cartao">
+        <p class="rotulo">Gênero na renda variável</p>
+        <p class="grande">{pct(DESTAQUES_RV_B3.mulheres)}</p>
+        <p class="texto-suave">são mulheres; {pct(DESTAQUES_RV_B3.homens)} são homens (p. {DESTAQUES_RV_B3.paginaGenero}).</p>
+      </div>
+      <div class="cartao">
+        <p class="rotulo">Primeiro investimento</p>
+        <p class="grande">{formatarMoeda(DESTAQUES_RV_B3.primeiroInvestimentoMediano.mulheres)}</p>
+        <p class="texto-suave">
+          é o valor mediano da primeira aplicação em renda variável das mulheres; dos homens,{" "}
+          {formatarMoeda(DESTAQUES_RV_B3.primeiroInvestimentoMediano.homens)} (julho de 2026, p. {DESTAQUES_RV_B3.paginaPrimeiroInvestimento}).
+        </p>
+      </div>
+      <div class="cartao">
+        <p class="rotulo">Diversificação</p>
+        <p class="grande">{DESTAQUES_RV_B3.produtosPorInvestidor.toLocaleString('pt-BR')}</p>
+        <p class="texto-suave">tipos de produto por investidor, em média, para homens e mulheres (p. {DESTAQUES_RV_B3.paginaDiversificacao}).</p>
+      </div>
+    </div>
+    <p class="texto-suave">
+      Esses números descrevem o comportamento médio, não o que é certo para você. Começar com pouco é comum: o valor
+      mediano da primeira aplicação em renda variável é de algumas centenas de reais.
+    </p>
+  </section>
+</Ferramenta>
+
+<script>
+  import { SALDO_MEDIO_RV_B3, type FaixaEtariaB3 } from '@/data/investidores-b3';
+  import { formatarMoeda } from '@/lib/formatar';
+  const form = document.querySelector<HTMLFormElement>('#pp')!;
+  function atualizar() {
+    const d = new FormData(form);
+    const g = d.get('genero') as 'mulheres' | 'homens';
+    const f = d.get('idade') as FaixaEtariaB3;
+    const outro = g === 'mulheres' ? 'homens' : 'mulheres';
+    document.getElementById('pp-saldo')!.textContent = formatarMoeda(SALDO_MEDIO_RV_B3[g][f]);
+    document.getElementById('pp-outro')!.textContent = `${formatarMoeda(SALDO_MEDIO_RV_B3[outro][f])} (${outro})`;
+    document.querySelectorAll('td[data-genero]').forEach((td) => {
+      const tr = td.closest('tr') as HTMLElement;
+      td.classList.toggle('voce', tr.dataset.faixa === f && (td as HTMLElement).dataset.genero === g);
+    });
+  }
+  form.addEventListener('input', atualizar);
+  atualizar();
+</script>
+
+<style>
+  section.cartao h2 { margin-top: 0; }
+  td { position: relative; }
+  .barra { display: block; height: 0.45rem; width: var(--w); min-width: 2px; border-radius: 999px; background: var(--cor-borda); margin-bottom: 0.3rem; }
+  td:global(.voce) { font-weight: 700; }
+  td:global(.voce) .barra { background: var(--lima); outline: 1px solid var(--tinta); }
+  .numeros { margin-top: 2rem; }
+  .grande { font-family: var(--fonte-titulo); font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1; margin: 0.4rem 0; }
+  .numeros .cartao p { margin-bottom: 0; }
+</style>

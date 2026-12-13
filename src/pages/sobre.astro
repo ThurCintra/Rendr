@@ -15,10 +15,24 @@ import Base from '@/layouts/Base.astro';
       <li><strong>Prazo:</strong> curto (até 2 anos), médio (2 a 5 anos) e longo (mais de 5 anos) indicam o horizonte em que o investimento costuma fazer sentido.</li>
     </ul>
 
-    <h2>Simuladores</h2>
+    <h2>Selos de nível</h2>
+    <ul>
+      <li><strong>Básico:</strong> para quem está começando, sem pré-requisitos.</li>
+      <li><strong>Intermediário:</strong> pede noções de renda fixa, impostos e risco.</li>
+      <li><strong>Avançado:</strong> exige entender oscilação de preços, impostos próprios e análise do ativo.</li>
+    </ul>
+    <p>O nível indica o conhecimento necessário para entender o conteúdo, não o risco do investimento.</p>
+
+    <h2>Simuladores e ferramentas</h2>
     <p>
       Os simuladores usam aproximações didáticas (dias corridos sobre 365, aportes no fim do mês, sem taxas de custódia
       ou administração). Os resultados reais podem ser diferentes.
+    </p>
+    <p>
+      As ferramentas históricas usam séries mensais do Banco Central (SGS: IPCA 433, Selic 4390, CDI 4391, poupança 25 e
+      195), o Ibovespa das estatísticas históricas da B3 e o cadastro de conglomerados do IF.data. Os dados ficam
+      gravados no site e são atualizados com o script <code>scripts/atualizar-dados.mjs</code>; cada página mostra a
+      data da consulta. O assistente responde só com trechos deste site e roda no seu navegador.
     </p>
 
     <h2>Fontes oficiais</h2>

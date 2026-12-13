@@ -1,0 +1,105 @@
+---
+import Ferramenta from '@/layouts/Ferramenta.astro';
+import { FONTES } from '@/data/fontes';
+import series from '@/data/gerado/series-mensais.json';
+
+const nomeMes = (k: string) => {
+  const [a, m] = k.split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1, 1)).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric', timeZone: 'UTC' }).replace('.', '');
+};
+const meses = series.meses;
+const ultimo = meses.length - 1;
+const inicioPadrao = meses.indexOf('2016-01');
+const consultado = series.consultadoEm.split('-').reverse().join('/');
+---
+
+<Ferramenta
+  titulo="Quanto valeria hoje?"
+  rotulo="Dados históricos"
+  descricao="Corrija um valor entre duas datas pelo IPCA, pela Selic, pelo CDI ou pela poupança, com séries oficiais do Banco Central desde 1995."
+  fontes={[FONTES.sgsIpca, FONTES.sgsSelicMes, FONTES.sgsCdi, FONTES.sgsPoupanca]}
+  semente={12}
+>
+  <p slot="intro">
+    Veja quanto um valor do passado equivale hoje pela inflação, e quanto teria virado se tivesse rendido a Selic, o CDI
+    ou a poupança. Séries mensais do Banco Central de {nomeMes(meses[0])} a {nomeMes(meses[ultimo])} (consultadas em {consultado}).
+  </p>
+
+  <section class="cartao">
+    <form id="qv" class="campos">
+      <div><label for="qv-valor">Valor (R$)</label><input id="qv-valor" name="valor" inputmode="decimal" value="1.000" /></div>
+      <div>
+        <label for="qv-de">De (início do mês)</label>
+        <select id="qv-de" name="de">{meses.map((m, i) => <option value={i} selected={i === inicioPadrao}>{nomeMes(m)}</option>)}</select>
+      </div>
+      <div>
+        <label for="qv-ate">Até (fim do mês)</label>
+        <select id="qv-ate" name="ate">{meses.map((m, i) => <option value={i} selected={i === ultimo}>{nomeMes(m)}</option>)}</select>
+      </div>
+    </form>
+
+    <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Resultado por índice">
+      <table>
+        <thead><tr><th scope="col">Índice</th><th scope="col">Variação no período</th><th scope="col">Valor final</th><th scope="col">Ganho real (acima do IPCA)</th></tr></thead>
+        <tbody id="qv-corpo" aria-live="polite"></tbody>
+      </table>
+    </div>
+    <p id="qv-aviso" class="texto-suave"></p>
+    <p class="ajuda">
+      Selic, CDI e poupança mostram quanto o valor teria rendido, antes de imposto de renda (a poupança é isenta). A
+      poupança considera depósito com aniversário no dia 1º: regra antiga para depósitos até abril de 2012 e regra nova a
+      partir de maio de 2012. Rentabilidade passada não garante rentabilidade futura.
+    </p>
+  </section>
+</Ferramenta>
+
+<script>
+  import series from '@/data/gerado/series-mensais.json';
+  import { fatorAcumulado, seriePoupanca } from '@/lib/calculadoras';
+  import { formatarMoeda, formatarPercentual, lerNumero } from '@/lib/formatar';
+
+  const form = document.querySelector<HTMLFormElement>('#qv')!;
+  const corpo = document.querySelector<HTMLElement>('#qv-corpo')!;
+  const aviso = document.querySelector<HTMLElement>('#qv-aviso')!;
+  const s = series.series;
+
+  function calcular() {
+    const d = new FormData(form);
+    const valor = lerNumero(String(d.get('valor')));
+    let de = Number(d.get('de'));
+    let ate = Number(d.get('ate'));
+    aviso.textContent = '';
+    if (ate < de) {
+      [de, ate] = [ate, de];
+      aviso.textContent = 'As datas estavam invertidas e foram trocadas.';
+    }
+    if (!Number.isFinite(valor)) return;
+    const fIpca = fatorAcumulado(s.ipca, de, ate);
+    const linhas = [
+      { nome: 'Inflação (IPCA)', f: fIpca },
+      { nome: 'Selic', f: fatorAcumulado(s.selic, de, ate) },
+      { nome: 'CDI', f: fatorAcumulado(s.cdi, de, ate) },
+      { nome: 'Poupança', f: fatorAcumulado(seriePoupanca(series.meses, s.poupancaAntiga, s.poupancaNova, de), de, ate) },
+    ];
+    corpo.replaceChildren();
+    for (const { nome, f } of linhas) {
+      const tr = document.createElement('tr');
+      const real = f && fIpca ? f / fIpca - 1 : null;
+      const celulas = [nome, f ? formatarPercentual(f - 1) : 'sem dados', f ? formatarMoeda(valor * f) : '—', nome.startsWith('Inflação') || real === null ? '—' : formatarPercentual(real)];
+      celulas.forEach((t, i) => {
+        const c = document.createElement(i === 0 ? 'th' : 'td');
+        if (i === 0) c.scope = 'row';
+        c.textContent = t;
+        if (i === 3 && real !== null && real < 0 && !nome.startsWith('Inflação')) c.className = 'negativo';
+        tr.append(c);
+      });
+      corpo.append(tr);
+    }
+  }
+  form.addEventListener('input', calcular);
+  calcular();
+</script>
+
+<style>
+  tbody :global(.negativo) { color: var(--cor-perigo); font-weight: 700; }
+</style>

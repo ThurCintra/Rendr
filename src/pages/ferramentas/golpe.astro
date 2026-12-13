@@ -1,0 +1,112 @@
+---
+import Ferramenta from '@/layouts/Ferramenta.astro';
+import { FONTES } from '@/data/fontes';
+import { PERGUNTAS_GOLPE } from '@/lib/golpe';
+---
+
+<Ferramenta
+  titulo="Isso é golpe?"
+  rotulo="Checklist de proteção"
+  descricao="Responda 7 perguntas sobre uma oferta de investimento e veja sinais de alerta de golpe, com links para consultar se a empresa é autorizada na CVM e no Banco Central."
+  fontes={[FONTES.cvmCadastro, FONTES.bcbEncontre, FONTES.cvmAlertas, FONTES.cvmProtecao, FONTES.portalInvestidor]}
+  semente={4}
+>
+  <p slot="intro">
+    Recebeu uma proposta de investimento? Responda às 7 perguntas. O resultado mostra sinais de alerta — não substitui
+    a consulta aos cadastros oficiais.
+  </p>
+
+  <div class="layout">
+    <form id="golpe" class="cartao" aria-describedby="golpe-ajuda">
+      <p id="golpe-ajuda" class="texto-suave">Marque “Não sei” se não tiver certeza: dúvida também é sinal de cautela.</p>
+      <ol>
+        {PERGUNTAS_GOLPE.map((p) => (
+          <li>
+            <fieldset>
+              <legend>{p.texto}</legend>
+              <div class="respostas">
+                {[['sim', 'Sim'], ['nao', 'Não'], ['nao-sei', 'Não sei']].map(([v, t]) => (
+                  <label><input type="radio" name={p.id} value={v} required /> {t}</label>
+                ))}
+              </div>
+            </fieldset>
+          </li>
+        ))}
+      </ol>
+    </form>
+
+    <section class="resultado cartao" aria-labelledby="golpe-resultado-titulo">
+      <p class="rotulo">Resultado</p>
+      <h2 id="golpe-resultado-titulo" class="sr-only">Resultado</h2>
+      <div id="golpe-resultado" aria-live="polite">
+        <p class="texto-suave">Responda às perguntas para ver o resultado.</p>
+      </div>
+      <h3>Antes de investir, consulte:</h3>
+      <ul class="consultas">
+        <li><a href={FONTES.cvmCadastro.url} rel="noopener">Cadastro da CVM</a> — corretoras, distribuidoras, consultores, analistas e gestores autorizados.</li>
+        <li><a href={FONTES.bcbEncontre.url} rel="noopener">Banco Central</a> — bancos e instituições financeiras autorizadas.</li>
+        <li><a href={FONTES.cvmAlertas.url} rel="noopener">Alertas da CVM</a> — empresas e pessoas que ofertam investimentos sem autorização.</li>
+      </ul>
+    </section>
+  </div>
+</Ferramenta>
+
+<script>
+  import { PERGUNTAS_GOLPE, avaliarGolpe, type Resposta } from '@/lib/golpe';
+
+  const form = document.querySelector<HTMLFormElement>('#golpe')!;
+  const saida = document.querySelector<HTMLElement>('#golpe-resultado')!;
+  const textos = {
+    verde: ['Nenhum sinal de alerta', 'Pelas respostas, não aparecem os sinais mais comuns de golpe. Mesmo assim, confirme no cadastro oficial antes de transferir dinheiro.'],
+    amarelo: ['Atenção', 'Há sinais que pedem cuidado. Não transfira dinheiro antes de esclarecer cada ponto abaixo e confirmar a autorização da empresa.'],
+    vermelho: ['Alto risco de golpe', 'Há sinais típicos de fraude. Não invista. Se já investiu, guarde comprovantes e procure a CVM, o Banco Central ou a polícia.'],
+  } as const;
+
+  const el = (tag: string, texto: string, classe?: string) => {
+    const e = document.createElement(tag);
+    e.textContent = texto;
+    if (classe) e.className = classe;
+    return e;
+  };
+
+  function atualizar() {
+    const d = new FormData(form);
+    const respostas = Object.fromEntries(PERGUNTAS_GOLPE.map((p) => [p.id, (d.get(p.id) ?? undefined) as Resposta | undefined]));
+    const r = avaliarGolpe(respostas);
+    saida.replaceChildren();
+    if (r.respondidas === 0) {
+      saida.append(el('p', 'Responda às perguntas para ver o resultado.', 'texto-suave'));
+      return;
+    }
+    const [titulo, texto] = textos[r.sinal];
+    saida.append(el('p', titulo, `sinal sinal-${r.sinal}`), el('p', texto));
+    if (!r.completo) saida.append(el('p', `${r.respondidas} de ${PERGUNTAS_GOLPE.length} perguntas respondidas.`, 'texto-suave'));
+    const pontos = [...r.criticasSim, ...r.alertas];
+    if (pontos.length) {
+      const ul = document.createElement('ul');
+      for (const p of pontos) ul.append(el('li', p.porque));
+      saida.append(ul);
+    }
+  }
+  form.addEventListener('change', atualizar);
+</script>
+
+<style>
+  .layout { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  .resultado { position: sticky; top: 5.5rem; }
+  @media (max-width: 860px) { .resultado { position: static; } }
+  ol { padding-left: 1.25rem; display: grid; gap: 1.25rem; margin: 0; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { font-weight: 600; padding: 0; margin-bottom: 0.5rem; }
+  .respostas { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .respostas label {
+    display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; font-weight: 500; cursor: pointer;
+    padding: 0.45rem 0.9rem; border: 1px solid var(--cor-borda); border-radius: 999px;
+  }
+  .respostas label:has(input:checked) { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+  .respostas label:has(input:focus-visible) { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
+  #golpe-resultado :global(.sinal) { font-size: 1.15rem; margin: 0.25rem 0 0.5rem; }
+  .consultas { padding-left: 1.1rem; font-size: 0.95rem; }
+  h3 { margin-bottom: 0.25rem; }
+</style>

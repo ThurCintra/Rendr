@@ -3,6 +3,7 @@ nome: "Debêntures"
 resumo: "Títulos de dívida emitidos por empresas. Pagam mais que títulos bancários, mas não têm FGC: o risco é a empresa não pagar."
 categoria: "renda-fixa"
 risco: "medio"
+nivel: "intermediario"
 prazos: ["medio", "longo"]
 liquidez: "baixa"
 liquidezDetalhe: "Normalmente levadas até o vencimento; a venda antecipada depende de encontrar comprador no mercado secundário, com preço de mercado."

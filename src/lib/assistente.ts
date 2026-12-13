@@ -97,8 +97,9 @@ export function buscar(indice: Trecho[], pergunta: string, limite = 3): Resultad
 export function secoesMarkdown(markdown: string): { secao?: string; texto: string }[] {
   const limpo = markdown
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/[*_>`|]/g, ' ')
-    .replace(/^-{3,}$/gm, ' ');
+    .replace(/[*_`]/g, '')
+    .replace(/[>|]/g, ' ')
+    .replace(/:?-{3,}:?/g, ' ');
   const partes = limpo.split(/^##\s+/m);
   const saida: { secao?: string; texto: string }[] = [];
   partes.forEach((p, i) => {

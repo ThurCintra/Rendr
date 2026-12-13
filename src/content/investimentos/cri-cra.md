@@ -3,6 +3,7 @@ nome: "CRI e CRA"
 resumo: "Certificados de Recebíveis Imobiliários e do Agronegócio: títulos lastreados em dívidas desses setores, isentos de IR, mas sem garantia do FGC."
 categoria: "renda-fixa"
 risco: "medio"
+nivel: "intermediario"
 prazos: ["medio", "longo"]
 liquidez: "baixa"
 liquidezDetalhe: "Pensados para levar até o vencimento; o mercado secundário é pequeno."

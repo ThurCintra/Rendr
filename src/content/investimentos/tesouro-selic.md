@@ -3,6 +3,7 @@ nome: "Tesouro Selic"
 resumo: "Título público pós-fixado que acompanha a taxa básica de juros. É a referência de investimento seguro no Brasil e ótimo para a reserva de emergência."
 categoria: "renda-fixa"
 risco: "baixo"
+nivel: "basico"
 prazos: ["curto", "medio"]
 liquidez: "diaria"
 liquidezDetalhe: "Pode vender em qualquer dia útil; o Tesouro recompra o título."

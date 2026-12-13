@@ -2,14 +2,16 @@
 import Base from '@/layouts/Base.astro';
 import CartaoInvestimento from '@/components/CartaoInvestimento.astro';
 import { investimentosOrdenados } from '@/lib/conteudo';
-import { CATEGORIAS, PRAZOS, RISCOS } from '@/lib/taxonomia';
+import CabecalhoPagina from '@/components/CabecalhoPagina.astro';
+import { CATEGORIAS, NIVEIS, PRAZOS, RISCOS } from '@/lib/taxonomia';
 
 const investimentos = await investimentosOrdenados();
 ---
 
 <Base titulo="Tipos de investimento" descricao="Todos os tipos de investimento disponíveis no Brasil, com risco, prazo, liquidez e tributação.">
-  <h1>Tipos de investimento</h1>
-  <p class="lead">Filtre por categoria, risco e prazo para encontrar o investimento certo para cada objetivo.</p>
+  <CabecalhoPagina rotulo={`${investimentos.length} investimentos`} titulo="Tipos de investimento">
+    <p>Filtre por categoria, risco, prazo e nível para entender qual tipo de investimento combina com cada objetivo.</p>
+  </CabecalhoPagina>
 
   <form class="filtros cartao" id="filtros" aria-label="Filtrar investimentos">
     <div>
@@ -31,6 +33,13 @@ const investimentos = await investimentosOrdenados();
       <select id="f-prazo" name="prazo">
         <option value="">Todos</option>
         {Object.entries(PRAZOS).map(([id, p]) => <option value={id}>{p.nome} ({p.descricao})</option>)}
+      </select>
+    </div>
+    <div>
+      <label for="f-nivel">Nível</label>
+      <select id="f-nivel" name="nivel">
+        <option value="">Todos</option>
+        {Object.entries(NIVEIS).map(([id, n]) => <option value={id}>{n.nome}</option>)}
       </select>
     </div>
     <div class="caixas">
@@ -55,7 +64,7 @@ const investimentos = await investimentosOrdenados();
 
   // Permite links como /investimentos?categoria=renda-fixa
   const params = new URLSearchParams(location.search);
-  for (const nome of ['categoria', 'risco', 'prazo']) {
+  for (const nome of ['categoria', 'risco', 'prazo', 'nivel']) {
     const v = params.get(nome);
     const campo = form.elements.namedItem(nome) as HTMLSelectElement | null;
     if (v && campo) campo.value = v;
@@ -65,12 +74,14 @@ const investimentos = await investimentosOrdenados();
     const dados = new FormData(form);
     const categoria = dados.get('categoria');
     const risco = dados.get('risco');
+    const nivel = dados.get('nivel');
     const prazo = String(dados.get('prazo') ?? '');
     let visiveis = 0;
     for (const c of cartoes) {
       const ok =
         (!categoria || c.dataset.categoria === categoria) &&
         (!risco || c.dataset.risco === risco) &&
+        (!nivel || c.dataset.nivel === nivel) &&
         (!prazo || (c.dataset.prazos ?? '').split(' ').includes(prazo)) &&
         (!dados.has('fgc') || c.dataset.fgc === 'true') &&
         (!dados.has('isento') || c.dataset.isento === 'true');
@@ -86,7 +97,7 @@ const investimentos = await investimentosOrdenados();
 </script>
 
 <style>
-  .filtros { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); align-items: end; margin-block: 1.5rem 1rem; }
+  .filtros { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); align-items: end; margin-block: 0 1rem; }
   .caixas { display: flex; gap: 1rem; flex-wrap: wrap; }
   .caixas label { display: flex; align-items: center; gap: 0.4rem; font-weight: 500; }
   .caixas input { width: auto; }

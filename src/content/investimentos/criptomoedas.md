@@ -3,6 +3,7 @@ nome: "Criptomoedas"
 resumo: "Ativos digitais como o Bitcoin. Podem ter valorizações enormes, mas também quedas de mais de 70%. Devem ocupar uma parcela pequena da carteira."
 categoria: "alternativos"
 risco: "alto"
+nivel: "avancado"
 prazos: ["longo"]
 liquidez: "diaria"
 liquidezDetalhe: "Negociadas 24 horas por dia, mas em quedas fortes o preço pode despencar antes de você conseguir vender."

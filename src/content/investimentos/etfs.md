@@ -3,6 +3,7 @@ nome: "ETFs (fundos de índice)"
 resumo: "Fundos negociados na bolsa que replicam um índice, como o Ibovespa ou o S&P 500. Diversificação instantânea com custo baixo."
 categoria: "renda-variavel"
 risco: "alto"
+nivel: "intermediario"
 prazos: ["longo"]
 liquidez: "d-mais"
 liquidezDetalhe: "Vende no pregão; liquidação em D+2."

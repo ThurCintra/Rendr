@@ -1,27 +1,31 @@
 ---
 import Base from '@/layouts/Base.astro';
+import CabecalhoPagina from '@/components/CabecalhoPagina.astro';
+import SeloNivel from '@/components/SeloNivel.astro';
 import { guiasOrdenados } from '@/lib/conteudo';
 
 const guias = await guiasOrdenados();
-const niveis = { iniciante: 'Iniciante', intermediario: 'Intermediário', avancado: 'Avançado' } as const;
 ---
 
-<Base titulo="Guias" descricao="Guias práticos para começar a investir no Brasil.">
-  <h1>Guias</h1>
-  <p class="lead">Conteúdo passo a passo, do básico ao intermediário.</p>
+<Base titulo="Guias" descricao="Guias práticos para começar a investir no Brasil, com selo de nível e teste rápido no fim.">
+  <CabecalhoPagina rotulo="Aprender" titulo="Guias">
+    <p>Conteúdo passo a passo. O selo mostra o nível de conhecimento esperado e cada guia termina com um teste rápido.</p>
+  </CabecalhoPagina>
   <div class="grade">
-    {guias.map((g) => (
+    {guias.map((g, i) => (
       <a class="cartao guia" href={`/guias/${g.id}`}>
-        <span class="texto-suave nivel">{niveis[g.data.nivel]}</span>
+        <span class="topo"><span class="rotulo">Guia {String(i + 1).padStart(2, '0')}</span><SeloNivel nivel={g.data.nivel} /></span>
         <strong>{g.data.titulo}</strong>
         <span class="texto-suave">{g.data.resumo}</span>
+        {g.data.quiz && <span class="rotulo">+ teste de {g.data.quiz.length} perguntas</span>}
       </a>
     ))}
   </div>
 </Base>
 
 <style>
-  .guia { display: flex; flex-direction: column; gap: 0.4rem; text-decoration: none; color: var(--cor-texto); }
-  .guia:hover { border-color: var(--cor-primaria); }
-  .nivel { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .guia { display: flex; flex-direction: column; gap: 0.6rem; text-decoration: none; color: var(--cor-texto); transition: transform var(--transicao), border-color var(--transicao); }
+  .guia:hover { border-color: var(--cor-texto); transform: translateY(-3px); color: var(--cor-texto); }
+  .topo { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+  strong { font-family: var(--fonte-titulo); font-weight: 400; text-transform: uppercase; font-size: 1.6rem; line-height: 1.05; }
 </style>

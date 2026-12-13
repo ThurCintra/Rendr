@@ -20,6 +20,10 @@ Campos principais:
 | `relacionados` | ids de outros investimentos | Aparecem em "Compare também" |
 | `ordem` | número | Ordem de exibição |
 | `fontes` | lista de `{ titulo, url }` | Fontes oficiais (lei, norma, órgão) de cada dado da página |
+| `nivel` | `basico`, `intermediario` ou `avancado` | Conhecimento necessário para entender o conteúdo (não é o risco). Também vale para guias |
+
+Guias aceitam ainda `quiz`: de 3 a 5 itens `{ pergunta, opcoes, correta, explicacao }`, em que `correta` é o índice
+(a partir de 0) da opção certa. As perguntas devem ser respondíveis só com o texto do guia.
 | `atualizadoEm` | `AAAA-MM-DD` | Atualize a cada revisão |
 
 ## Regras editoriais

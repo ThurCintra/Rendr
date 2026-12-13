@@ -1,0 +1,38 @@
+---
+import Base from '@/layouts/Base.astro';
+import CabecalhoPagina from '@/components/CabecalhoPagina.astro';
+import { ETAPAS, FERRAMENTAS } from '@/data/ferramentas';
+---
+
+<Base titulo="Ferramentas" descricao="Calculadoras e ferramentas gratuitas para planejar, entender, escolher e acompanhar investimentos, com dados oficiais.">
+  <CabecalhoPagina rotulo={`${FERRAMENTAS.length} ferramentas`} titulo="Ferramentas">
+    <p>Calculadoras com dados oficiais do Banco Central, da B3 e do FGC. Tudo roda no seu navegador.</p>
+  </CabecalhoPagina>
+
+  {Object.entries(ETAPAS).map(([id, e]) => (
+    <section class="etapa" aria-labelledby={`et-${id}`}>
+      <h2 id={`et-${id}`}><span class="num">{e.numero}</span> {e.nome}</h2>
+      <p class="texto-suave">{e.descricao}</p>
+      <div class="grade">
+        {FERRAMENTAS.filter((f) => f.etapa === id).map((f) => (
+          <a class="cartao ferramenta" href={f.href}>
+            <strong>{f.nome}</strong>
+            <span class="texto-suave">{f.descricao}</span>
+            <span class="seta" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .etapa { margin-bottom: 2.5rem; }
+  .etapa h2 { margin-bottom: 0.25rem; }
+  .num { color: var(--cor-texto-suave); font-size: 0.6em; vertical-align: 0.4em; }
+  .ferramenta { display: flex; flex-direction: column; gap: 0.4rem; text-decoration: none; color: var(--cor-texto); transition: transform var(--transicao), border-color var(--transicao), background var(--transicao); }
+  .ferramenta:hover { transform: translateY(-3px); border-color: var(--cor-texto); color: var(--cor-texto); }
+  .ferramenta strong { font-size: 1.15rem; }
+  .seta { margin-top: auto; font-size: 1.4rem; transition: transform var(--transicao); }
+  .ferramenta:hover .seta { transform: translateX(6px); }
+</style>

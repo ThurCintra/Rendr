@@ -1,5 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
+import CabecalhoPagina from '@/components/CabecalhoPagina.astro';
 import SimuladorJurosCompostos from '@/components/SimuladorJurosCompostos.astro';
 import ComparadorRendaFixa from '@/components/ComparadorRendaFixa.astro';
 import { FONTES_INDICADORES, INDICADORES } from '@/data/indicadores';
@@ -9,8 +10,9 @@ const pct = (v: number) => (v * 100).toFixed(2).replace('.', ',') + '% a.a.';
 ---
 
 <Base titulo="Simuladores" descricao="Simule juros compostos e compare poupança, Tesouro Selic, CDB e LCI/LCA com IR descontado.">
-  <h1>Simuladores</h1>
-  <p class="lead">Brinque com os números para entender o efeito do tempo, da taxa e dos impostos.</p>
+  <CabecalhoPagina rotulo="Calcular" titulo="Simuladores">
+    <p>Brinque com os números para entender o efeito do tempo, da taxa e dos impostos.</p>
+  </CabecalhoPagina>
   {INDICADORES.ilustrativo ? (
     <blockquote>
       <p>

@@ -3,6 +3,7 @@ nome: "Ações"
 resumo: "Pequenas partes de empresas negociadas na bolsa (B3). Têm o maior potencial de retorno no longo prazo e também a maior oscilação."
 categoria: "renda-variavel"
 risco: "alto"
+nivel: "avancado"
 prazos: ["longo"]
 liquidez: "d-mais"
 liquidezDetalhe: "Vende no pregão quando quiser; o dinheiro é liquidado em D+2 (dois dias úteis). O preço pode estar abaixo do que você pagou. (A B3 planeja reduzir para D+1 em 2028.)"

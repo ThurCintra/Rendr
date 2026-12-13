@@ -3,6 +3,7 @@ nome: "Tesouro IPCA+"
 resumo: "Título público que paga a inflação mais uma taxa fixa. Protege o poder de compra e é um dos pilares do investimento de longo prazo."
 categoria: "renda-fixa"
 risco: "baixo"
+nivel: "intermediario"
 prazos: ["medio", "longo"]
 liquidez: "diaria"
 liquidezDetalhe: "Pode vender em qualquer dia útil, mas o preço oscila bastante — principalmente nos vencimentos longos."

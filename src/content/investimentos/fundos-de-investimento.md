@@ -3,6 +3,7 @@ nome: "Fundos de investimento"
 resumo: "Um gestor profissional decide onde aplicar o dinheiro dos cotistas. Há fundos de renda fixa, multimercado, ações e cambiais."
 categoria: "fundos"
 risco: "medio"
+nivel: "intermediario"
 prazos: ["curto", "medio", "longo"]
 liquidez: "d-mais"
 liquidezDetalhe: "Prazo de resgate definido no regulamento: de D+0 (fundos DI) a D+30 ou mais (multimercados e ações)."

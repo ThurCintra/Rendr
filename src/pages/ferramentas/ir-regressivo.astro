@@ -1,0 +1,91 @@
+---
+import Ferramenta from '@/layouts/Ferramenta.astro';
+import { FONTES } from '@/data/fontes';
+import { tabelaEquivalenciaIsento } from '@/lib/calculadoras';
+
+const fmt = (v: number) => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const exemplos = [0.85, 0.9, 0.95, 1];
+const linhasExemplo = exemplos.map((p) => ({ p, faixas: tabelaEquivalenciaIsento(p) }));
+const faixas = tabelaEquivalenciaIsento(0.9);
+---
+
+<Ferramenta
+  titulo="IR regressivo e LCI/LCA × CDB"
+  rotulo="Impostos"
+  descricao="Tabela do imposto de renda regressivo da renda fixa e calculadora de quanto um CDB precisa pagar para empatar com uma LCI ou LCA isenta."
+  fontes={[FONTES.lei11033, FONTES.sgsCdi]}
+  semente={5}
+>
+  <p slot="intro">
+    Na renda fixa tributada (CDB, Tesouro Direto, debêntures comuns), o IR cai conforme o tempo em que o dinheiro fica
+    aplicado. LCI e LCA são isentas para pessoa física — por isso pagam um percentual menor do CDI.
+  </p>
+
+  <section class="cartao">
+    <h2>Tabela regressiva</h2>
+    <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Tabela regressiva do IR">
+      <table>
+        <thead><tr><th scope="col">Tempo aplicado</th><th scope="col">Alíquota sobre o lucro</th><th scope="col">Quanto do lucro fica com você</th></tr></thead>
+        <tbody>
+          {faixas.map((f) => (
+            <tr><th scope="row">{f.prazo}</th><td>{fmt(f.aliquota)}%</td><td>{fmt(1 - f.aliquota)}%</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ajuda">O imposto é retido na fonte no resgate. Em resgates com menos de 30 dias há também IOF sobre o rendimento.</p>
+  </section>
+
+  <section class="cartao">
+    <h2>Quanto a LCI/LCA vale num CDB?</h2>
+    <form id="eq" class="campos">
+      <div>
+        <label for="eq-pct">LCI/LCA paga (% do CDI)</label>
+        <input id="eq-pct" name="pct" inputmode="decimal" value="90" aria-describedby="eq-ajuda" />
+        <p id="eq-ajuda" class="ajuda">Ex.: 90 para “90% do CDI”.</p>
+      </div>
+    </form>
+    <div class="resultados" id="eq-resultado" aria-live="polite">
+      {faixas.map((f) => (
+        <div class:list={{ principal: f.aliquota === 0.15 }}><span>CDB equivalente, {f.prazo.toLowerCase()}</span><strong data-aliquota={f.aliquota}>{fmt(f.cdbEquivalente)}% do CDI</strong></div>
+      ))}
+    </div>
+    <p class="ajuda">
+      Fórmula: % do CDI no CDB = % do CDI na LCI/LCA ÷ (1 − alíquota). Compare também prazo de carência, liquidez e a
+      garantia do FGC, que vale para os três.
+    </p>
+
+    <h3>Referência rápida</h3>
+    <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Equivalências prontas">
+      <table>
+        <thead><tr><th scope="col">LCI/LCA</th>{faixas.map((f) => <th scope="col">CDB · {f.prazo}</th>)}</tr></thead>
+        <tbody>
+          {linhasExemplo.map(({ p, faixas: fx }) => (
+            <tr><th scope="row">{fmt(p)}% do CDI</th>{fx.map((f) => <td>{fmt(f.cdbEquivalente)}%</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Ferramenta>
+
+<script>
+  import { lerNumero } from '@/lib/formatar';
+  import { taxaBrutaEquivalente } from '@/lib/impostos';
+  const campo = document.querySelector<HTMLInputElement>('#eq-pct')!;
+  const alvos = [...document.querySelectorAll<HTMLElement>('#eq-resultado strong')];
+  campo.addEventListener('input', () => {
+    const p = lerNumero(campo.value) / 100;
+    if (!Number.isFinite(p) || p <= 0) return;
+    for (const a of alvos) {
+      const v = taxaBrutaEquivalente(p, Number(a.dataset.aliquota)) * 100;
+      a.textContent = `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% do CDI`;
+    }
+  });
+</script>
+
+<style>
+  section.cartao { margin-bottom: 1.5rem; }
+  section.cartao h2 { margin-top: 0; }
+  .campos { max-width: 22rem; margin-bottom: 0; }
+</style>

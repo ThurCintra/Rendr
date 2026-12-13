@@ -2,6 +2,8 @@
 import { render } from 'astro:content';
 import Base from '@/layouts/Base.astro';
 import Fontes from '@/components/Fontes.astro';
+import Quiz from '@/components/Quiz.astro';
+import SeloNivel from '@/components/SeloNivel.astro';
 import { guiasOrdenados } from '@/lib/conteudo';
 import { formatarData } from '@/lib/formatar';
 
@@ -19,8 +21,9 @@ const { Content } = await render(guia);
     <nav class="texto-suave" aria-label="Trilha"><a href="/guias">Guias</a></nav>
     <h1>{guia.data.titulo}</h1>
     <p class="lead">{guia.data.resumo}</p>
-    <p class="texto-suave">Revisado em {formatarData(guia.data.atualizadoEm)}</p>
+    <p class="meta"><SeloNivel nivel={guia.data.nivel} /> <span class="texto-suave">Revisado em {formatarData(guia.data.atualizadoEm)}</span></p>
     <div class="conteudo-md"><Content /></div>
+    {guia.data.quiz && <Quiz perguntas={guia.data.quiz} id={`quiz-${guia.id}`} />}
     <Fontes fontes={guia.data.fontes} />
     {proximo && (
       <p class="cartao proximo">Próximo guia: <a href={`/guias/${proximo.id}`}>{proximo.data.titulo} →</a></p>
@@ -30,4 +33,6 @@ const { Content } = await render(guia);
 
 <style>
   .proximo { margin-top: 3rem; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  h1 { font-size: clamp(2.4rem, 6vw, 4.5rem); }
 </style>

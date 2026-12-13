@@ -1,0 +1,160 @@
+---
+import Base from '@/layouts/Base.astro';
+import CabecalhoPagina from '@/components/CabecalhoPagina.astro';
+import { GLOSSARIO } from '@/data/glossario';
+import { guiasOrdenados, investimentosOrdenados } from '@/lib/conteudo';
+import { secoesMarkdown, type Trecho } from '@/lib/assistente';
+
+const slug = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+// Índice montado no build, só com o conteúdo do próprio site.
+const indice: Trecho[] = [];
+for (const i of await investimentosOrdenados()) {
+  const d = i.data;
+  const url = `/investimentos/${i.id}`;
+  indice.push(
+    { titulo: d.nome, secao: 'Resumo', url, texto: `${d.resumo} Vale a pena? ${d.valeAPena}` },
+    { titulo: d.nome, secao: 'Rentabilidade e garantia', url, texto: `Rentabilidade: ${d.rentabilidade}. Garantia: ${d.garantia}. Investimento mínimo: ${d.investimentoMinimo}.` },
+    { titulo: d.nome, secao: 'Impostos e liquidez', url, texto: `Tributação e imposto de renda: ${d.tributacao}. Liquidez e resgate: ${d.liquidezDetalhe}` },
+    { titulo: d.nome, secao: 'Vantagens e desvantagens', url, texto: `Vantagens: ${d.vantagens.join('; ')}. Desvantagens: ${d.desvantagens.join('; ')}. Para quem é: ${d.paraQuem.join('; ')}.` },
+  );
+  for (const s of secoesMarkdown(i.body ?? '')) indice.push({ titulo: d.nome, secao: s.secao, url, texto: s.texto });
+}
+for (const g of await guiasOrdenados()) {
+  for (const s of secoesMarkdown(g.body ?? '')) indice.push({ titulo: g.data.titulo, secao: s.secao, url: `/guias/${g.id}`, texto: s.texto });
+}
+for (const t of GLOSSARIO) indice.push({ titulo: `Glossário: ${t.termo}`, url: `/glossario#${slug(t.termo)}`, texto: `${t.termo}: ${t.definicao}` });
+
+const exemplos = ['Como funciona o FGC?', 'Quanto de IR pago num CDB de 1 ano?', 'O que é come-cotas?', 'LCI tem prazo mínimo?', 'Onde deixar a reserva de emergência?'];
+---
+
+<Base titulo="Assistente" descricao="Faça perguntas sobre investimentos e receba respostas tiradas só do conteúdo do HowToInvest, com links para as páginas de origem.">
+  <CabecalhoPagina rotulo="Pergunte" titulo="Assistente">
+    <p>
+      Responde só com trechos do próprio site, sempre com link para a página de origem. Não recomenda produtos,
+      instituições ou ativos — e avisa quando a pergunta pede isso.
+    </p>
+  </CabecalhoPagina>
+
+  <section class="cartao chat" aria-labelledby="as-titulo">
+    <h2 id="as-titulo" class="sr-only">Conversa</h2>
+    <ol id="as-conversa" class="conversa" aria-live="polite"></ol>
+    <form id="as-form" class="pergunta">
+      <label for="as-pergunta" class="sr-only">Sua pergunta</label>
+      <input id="as-pergunta" name="pergunta" type="text" placeholder="Ex.: LCI tem imposto de renda?" autocomplete="off" required maxlength="300" />
+      <button class="botao" type="submit">Perguntar</button>
+    </form>
+    <div class="exemplos">
+      <span class="rotulo">Experimente:</span>
+      {exemplos.map((e) => <button type="button" class="exemplo" data-pergunta={e}>{e}</button>)}
+    </div>
+  </section>
+  <p class="texto-suave nota">
+    Como funciona: o assistente procura as palavras da sua pergunta no conteúdo do site e mostra os trechos mais
+    relevantes. Ele não gera texto novo e roda no seu navegador — nada do que você digita é enviado a um servidor.
+  </p>
+
+  <script type="application/json" id="as-indice" set:html={JSON.stringify(indice).replace(/</g, '\\u003c')} />
+</Base>
+
+<script>
+  import { buscar, ehPedidoDeRecomendacao, type Trecho } from '@/lib/assistente';
+
+  const indice = JSON.parse(document.getElementById('as-indice')!.textContent!) as Trecho[];
+  const form = document.querySelector<HTMLFormElement>('#as-form')!;
+  const campo = document.querySelector<HTMLInputElement>('#as-pergunta')!;
+  const conversa = document.querySelector<HTMLOListElement>('#as-conversa')!;
+
+  const RECUSA =
+    'Não posso indicar produtos, instituições ou ativos específicos: o HowToInvest é educativo. Posso explicar como cada tipo de investimento funciona, seus riscos e impostos. Para uma recomendação personalizada, procure um profissional certificado (como um consultor autorizado pela CVM).';
+
+  function trecho(texto: string, pergunta: string) {
+    const frases = texto.split(/(?<=[.!?])\s+/);
+    if (texto.length <= 420) return texto;
+    const termos = pergunta.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/\W+/).filter((t) => t.length > 3);
+    const norm = (f: string) => f.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    let melhor = 0;
+    let pontos = -1;
+    frases.forEach((f, i) => {
+      const p = termos.filter((t) => norm(f).includes(t.slice(0, 5))).length;
+      if (p > pontos) [melhor, pontos] = [i, p];
+    });
+    let saida = '';
+    for (let i = melhor; i < frases.length && saida.length < 380; i++) saida += (saida ? ' ' : '') + frases[i];
+    return (melhor > 0 ? '… ' : '') + saida + (saida.length < texto.length ? ' …' : '');
+  }
+
+  function mensagem(quem: 'voce' | 'site', filhos: Node[]) {
+    const li = document.createElement('li');
+    li.className = `msg ${quem}`;
+    const rotulo = document.createElement('span');
+    rotulo.className = 'sr-only';
+    rotulo.textContent = quem === 'voce' ? 'Você perguntou: ' : 'Resposta: ';
+    li.append(rotulo, ...filhos);
+    conversa.append(li);
+    li.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  const p = (texto: string) => Object.assign(document.createElement('p'), { textContent: texto });
+
+  function responder(pergunta: string) {
+    mensagem('voce', [p(pergunta)]);
+    if (ehPedidoDeRecomendacao(pergunta)) {
+      const extra = p('Se quiser comparar tipos de investimento, use a página ');
+      const a = Object.assign(document.createElement('a'), { href: '/comparar', textContent: 'Comparar' });
+      extra.append(a, '.');
+      mensagem('site', [p(RECUSA), extra]);
+      return;
+    }
+    const resultados = buscar(indice, pergunta, 3);
+    if (!resultados.length) {
+      mensagem('site', [p('Não encontrei nada sobre isso no site. Tente outras palavras, ou veja o glossário e os guias.')]);
+      return;
+    }
+    const nos: Node[] = [p('Encontrei isto no site:')];
+    for (const r of resultados) {
+      const bloco = document.createElement('blockquote');
+      bloco.className = 'fonte-trecho';
+      bloco.append(p(trecho(r.texto, pergunta)));
+      const ref = document.createElement('p');
+      ref.className = 'origem';
+      const a = Object.assign(document.createElement('a'), { href: r.url, textContent: r.secao ? `${r.titulo} — ${r.secao}` : r.titulo });
+      ref.append('Fonte: ', a);
+      bloco.append(ref);
+      nos.push(bloco);
+    }
+    mensagem('site', nos);
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pergunta = campo.value.trim();
+    if (!pergunta) return;
+    responder(pergunta);
+    campo.value = '';
+  });
+  document.querySelectorAll<HTMLButtonElement>('.exemplo').forEach((b) =>
+    b.addEventListener('click', () => {
+      responder(b.dataset.pergunta!);
+      campo.focus();
+    }),
+  );
+</script>
+
+<style>
+  .chat { display: flex; flex-direction: column; gap: 1rem; }
+  .conversa { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; max-height: 60vh; overflow-y: auto; }
+  .conversa:empty { display: none; }
+  .conversa :global(.msg) { max-width: min(100%, 44rem); padding: 0.75rem 1rem; border-radius: 20px; }
+  .conversa :global(.msg p) { margin: 0.25rem 0; }
+  .conversa :global(.voce) { align-self: flex-end; background: var(--tinta); color: var(--papel); border-bottom-right-radius: 6px; }
+  .conversa :global(.site) { align-self: flex-start; background: var(--cor-fundo); border: 1px solid var(--cor-borda); border-bottom-left-radius: 6px; }
+  .conversa :global(.fonte-trecho) { background: var(--cor-superficie); border-left-color: var(--lima-escuro); margin: 0.6rem 0; }
+  .conversa :global(.origem) { font-size: 0.85rem; }
+  .pergunta { display: flex; gap: 0.5rem; }
+  .pergunta input { border-radius: 999px; }
+  .exemplos { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+  .exemplo { font: inherit; font-size: 0.85rem; padding: 0.35rem 0.8rem; border-radius: 999px; border: 1px solid var(--cor-borda); background: transparent; color: var(--cor-texto); cursor: pointer; }
+  .exemplo:hover { border-color: var(--cor-texto); }
+  .nota { font-size: 0.9rem; margin-top: 1rem; }
+  @media (max-width: 520px) { .pergunta { flex-direction: column; } }
+</style>

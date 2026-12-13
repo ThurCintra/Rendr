@@ -1,0 +1,91 @@
+---
+import Ferramenta from '@/layouts/Ferramenta.astro';
+import { FONTES } from '@/data/fontes';
+import { INDICADORES } from '@/data/indicadores';
+const cdi = (INDICADORES.cdi * 100).toFixed(2).replace('.', ',');
+---
+
+<Ferramenta
+  titulo="À vista no Pix ou parcelado?"
+  rotulo="Decidir"
+  descricao="Compare pagar à vista com desconto no Pix com parcelar e deixar o dinheiro rendendo, já descontando o imposto de renda."
+  fontes={[FONTES.sgsCdi, FONTES.lei11033]}
+  semente={7}
+>
+  <p slot="intro">
+    Parcelar “sem juros” só compensa se o dinheiro guardado render mais que o desconto do Pix. A calculadora deixa o
+    valor à vista aplicado e paga cada parcela com ele.
+  </p>
+
+  <section class="cartao">
+    <form id="pp" class="campos">
+      <div><label for="pp-avista">Preço à vista no Pix (R$)</label><input id="pp-avista" name="avista" inputmode="decimal" value="1.140" /></div>
+      <div><label for="pp-parcela">Valor de cada parcela (R$)</label><input id="pp-parcela" name="parcela" inputmode="decimal" value="100" /></div>
+      <div><label for="pp-n">Número de parcelas</label><input id="pp-n" name="n" type="number" min="1" max="72" value="12" /></div>
+      <div>
+        <label for="pp-primeira">Primeira parcela</label>
+        <select id="pp-primeira" name="primeira"><option value="nao">Daqui a 1 mês</option><option value="sim">No ato da compra</option></select>
+      </div>
+      <div>
+        <label for="pp-taxa">Rendimento do dinheiro (% ao ano)</label><input id="pp-taxa" name="taxa" inputmode="decimal" value={cdi} aria-describedby="pp-taxa-ajuda" />
+        <p id="pp-taxa-ajuda" class="ajuda">Preenchido com o CDI atual (Banco Central).</p>
+      </div>
+      <div>
+        <label for="pp-isento">Onde o dinheiro fica</label>
+        <select id="pp-isento" name="isento"><option value="nao">Investimento com IR (CDB, Tesouro)</option><option value="sim">Isento de IR (poupança, LCI/LCA)</option></select>
+      </div>
+    </form>
+
+    <p id="pp-veredito" class="veredito" aria-live="polite"></p>
+    <div class="resultados" aria-live="polite">
+      <div><span>Total parcelado</span><strong id="pp-total">—</strong></div>
+      <div><span>Juros embutidos no parcelado</span><strong id="pp-juros">—</strong></div>
+      <div><span>Rendimento líquido no período</span><strong id="pp-rend">—</strong></div>
+      <div class="principal"><span>Sobra ao parcelar e investir</span><strong id="pp-sobra">—</strong></div>
+    </div>
+    <p class="ajuda">
+      Simplificação: o IR é calculado pela alíquota do prazo total; na prática cada resgate tem a sua. Não considera
+      cashback, pontos ou risco de esquecer de pagar uma parcela.
+    </p>
+  </section>
+</Ferramenta>
+
+<script>
+  import { pixOuParcelado } from '@/lib/calculadoras';
+  import { formatarMoeda, formatarPercentual, lerNumero } from '@/lib/formatar';
+
+  const form = document.querySelector<HTMLFormElement>('#pp')!;
+  const el = (id: string) => document.getElementById(id)!;
+  function calcular() {
+    const d = new FormData(form);
+    const n = (k: string) => lerNumero(String(d.get(k) ?? ''));
+    const entrada = {
+      precoAVista: n('avista'),
+      valorParcela: n('parcela'),
+      parcelas: Math.max(1, Math.round(n('n'))),
+      primeiraParcelaHoje: d.get('primeira') === 'sim',
+      taxaAnualInvestimento: (n('taxa') || 0) / 100,
+      isentoIR: d.get('isento') === 'sim',
+    };
+    if ([entrada.precoAVista, entrada.valorParcela].some((v) => !Number.isFinite(v) || v <= 0)) return;
+    const r = pixOuParcelado(entrada);
+    el('pp-total').textContent = formatarMoeda(r.totalParcelado);
+    el('pp-juros').textContent = r.jurosEmbutidosMensal > 0 ? `${formatarPercentual(r.jurosEmbutidosMensal)} ao mês` : 'Nenhum';
+    el('pp-rend').textContent = formatarMoeda(r.rendimentoBruto - r.ir);
+    el('pp-sobra').textContent = formatarMoeda(r.sobraLiquida);
+    const v = el('pp-veredito');
+    v.className = `veredito sinal ${r.melhor === 'parcelado' ? 'sinal-verde' : r.melhor === 'avista' ? 'sinal-amarelo' : ''}`;
+    v.textContent =
+      r.melhor === 'parcelado'
+        ? `Parcelar e investir deixa cerca de ${formatarMoeda(r.sobraLiquida)} a mais no fim.`
+        : r.melhor === 'avista'
+          ? `Pagar à vista no Pix sai melhor: parcelar custaria cerca de ${formatarMoeda(-r.sobraLiquida)} a mais.`
+          : 'Na prática, dá empate.';
+  }
+  form.addEventListener('input', calcular);
+  calcular();
+</script>
+
+<style>
+  .veredito { font-size: 1.1rem; }
+</style>
