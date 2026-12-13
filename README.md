@@ -45,7 +45,7 @@ npm test          # testes das regras de cálculo
 npm run check     # verificação de tipos
 npm run build     # gera o site estático em dist/
 npm run preview   # serve o build localmente
-npm run dados     # baixa de novo as séries do BC/B3 e o cadastro do IF.data
+npm run dados     # baixa de novo as séries do BC/B3, o cadastro do IF.data e os dados do painel (IFIX, PTAX, Tesouro)
 ```
 
 ## Estrutura
@@ -76,7 +76,7 @@ src/
   layouts/           # Base e Ferramenta
   styles/global.css  # sistema visual (cores, tipografia, componentes)
   pages/             # rotas do site
-scripts/             # atualizar-dados.mjs
+scripts/             # atualizar-dados.mjs e atualizar-painel.mjs
 tests/               # testes Vitest das regras em src/lib
 docs/                # roadmap e guia de conteúdo
 ```

@@ -9,7 +9,7 @@
     "check": "astro check",
     "test": "vitest run",
     "test:watch": "vitest",
-    "dados": "node scripts/atualizar-dados.mjs"
+    "dados": "node scripts/atualizar-dados.mjs && node scripts/atualizar-painel.mjs"
   },
   "type": "module",
   "dependencies": {

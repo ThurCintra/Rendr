@@ -17,6 +17,7 @@ export const FERRAMENTAS: Ferramenta[] = [
   { href: '/ferramentas/quanto-valeria', nome: 'Quanto valeria hoje?', descricao: 'Corrija valores por IPCA, Selic, CDI ou poupança desde 1995.', etapa: 'entender' },
   { href: '/ferramentas/golpe', nome: 'Isso é golpe?', descricao: '7 perguntas para avaliar uma oferta antes de transferir dinheiro.', etapa: 'escolher' },
   { href: '/ferramentas/fgc', nome: 'Cobertura do FGC', descricao: 'Some aplicações por conglomerado e veja o que está garantido.', etapa: 'escolher' },
+  { href: '/painel', nome: 'Painel: quanto rendeu e onde colocar R$ X', descricao: 'Rendimentos oficiais do mês, do ano e de 12 meses, e comparação educativa de opções.', etapa: 'escolher' },
   { href: '/ferramentas/pessoas-parecidas', nome: 'Pessoas parecidas com você', descricao: 'O que os dados públicos da B3 mostram por idade e gênero.', etapa: 'escolher' },
   { href: '/ferramentas/carteira-ficticia', nome: 'Carteira fictícia', descricao: 'Pratique com dados históricos reais, sem arriscar dinheiro.', etapa: 'acompanhar' },
 ];

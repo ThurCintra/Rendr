@@ -1,0 +1,331 @@
+---
+import Base from '@/layouts/Base.astro';
+import CabecalhoPagina from '@/components/CabecalhoPagina.astro';
+import Fontes from '@/components/Fontes.astro';
+import { getCollection } from 'astro:content';
+import { FONTES } from '@/data/fontes';
+import { FONTES_INDICADORES as FI, INDICADORES } from '@/data/indicadores';
+import series from '@/data/gerado/series-mensais.json';
+import painel from '@/data/gerado/painel.json';
+import { periodos, retornoNiveis, retornoTaxas, type Periodo } from '@/lib/painel';
+import { LIQUIDEZ, PERFIS, RISCOS } from '@/lib/taxonomia';
+
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const nomeMes = (k: string) => `${MESES[Number(k.slice(5)) - 1]} de ${k.slice(0, 4)}`;
+const curtoMes = (k: string) => `${MESES[Number(k.slice(5)) - 1].slice(0, 3)}/${k.slice(2, 4)}`;
+const dataBr = (iso: string) => iso.split('-').reverse().join('/');
+
+const ultimo = painel.ultimoMes;
+const per = periodos(ultimo);
+const ROTULOS: Record<Periodo, string> = {
+  mes: `No mês (${nomeMes(ultimo)})`,
+  ano: `No ano (jan a ${curtoMes(ultimo)})`,
+  doze: `Em 12 meses (${curtoMes(series.meses[series.meses.indexOf(per.doze.base) + 1])} a ${curtoMes(ultimo)})`,
+};
+
+const M = series.meses;
+const taxas = (s: (number | null)[]) => (p: Periodo) => retornoTaxas(M, s, per[p].base, per[p].fim);
+const niveis = (n: Record<string, number | null>) => (p: Periodo) => retornoNiveis(n, per[p].base, per[p].fim);
+const T = painel.titulos;
+const ano = (v: string) => v.slice(-4);
+
+const linhas = [
+  { nome: 'CDI', calc: taxas(series.series.cdi), fonte: 'Banco Central', tipo: 'renda-fixa' },
+  { nome: 'Poupança', calc: taxas(series.series.poupancaNova), fonte: 'Banco Central', tipo: 'renda-fixa' },
+  { nome: `Tesouro Selic ${ano(T.tesouroSelic.vencimento)}`, calc: niveis(painel.niveis.tesouroSelic), fonte: 'Tesouro Nacional', tipo: 'renda-fixa' },
+  { nome: `Tesouro Prefixado ${ano(T.tesouroPrefixado.vencimento)}`, calc: niveis(painel.niveis.tesouroPrefixado), fonte: 'Tesouro Nacional', tipo: 'renda-fixa' },
+  { nome: `Tesouro IPCA+ ${ano(T.tesouroIpca.vencimento)}`, calc: niveis(painel.niveis.tesouroIpca), fonte: 'Tesouro Nacional', tipo: 'renda-fixa' },
+  { nome: 'Ibovespa', calc: taxas(series.series.ibovespa), fonte: 'B3', tipo: 'variavel' },
+  { nome: 'IFIX', calc: niveis(painel.niveis.ifix), fonte: 'B3', tipo: 'variavel' },
+  { nome: 'Dólar (PTAX)', calc: niveis(painel.niveis.dolar), fonte: 'Banco Central', tipo: 'variavel' },
+  { nome: 'IPCA (inflação)', calc: taxas(series.series.ipca), fonte: 'IBGE, via Banco Central', tipo: 'inflacao' },
+];
+const PERIODOS: Periodo[] = ['mes', 'ano', 'doze'];
+const tabela = linhas.map((l) => ({ ...l, valores: Object.fromEntries(PERIODOS.map((p) => [p, l.calc(p)])) as Record<Periodo, number | null> }));
+const escala = Object.fromEntries(
+  PERIODOS.map((p) => [p, Math.max(...tabela.map((l) => Math.abs(l.valores[p] ?? 0)), 0.0001)]),
+) as Record<Periodo, number>;
+const temNegativo = Object.fromEntries(PERIODOS.map((p) => [p, tabela.some((l) => (l.valores[p] ?? 0) < 0)])) as Record<Periodo, boolean>;
+const pct = (v: number | null) => (v == null ? 's/d' : `${v > 0 ? '+' : ''}${(v * 100).toFixed(2).replace('.', ',')}%`);
+
+// Dados da parte 2, lidos pelo script do navegador.
+const ids = ['poupanca', 'tesouro-selic', 'cdb', 'lci-lca', 'tesouro-prefixado', 'tesouro-ipca'] as const;
+const investimentos = await getCollection('investimentos');
+const carac = Object.fromEntries(
+  ids.map((id) => {
+    const d = investimentos.find((i) => i.id === id)!.data;
+    return [id, { risco: d.risco, fgc: d.fgc, liquidez: d.liquidez, liquidezDetalhe: d.liquidezDetalhe }];
+  }),
+);
+const dadosComparacao = {
+  mercado: {
+    selic: INDICADORES.selic,
+    selicMeta: INDICADORES.selicMeta,
+    cdi: INDICADORES.cdi,
+    ipca: INDICADORES.ipca,
+    tr: INDICADORES.tr,
+    dataReferencia: T.tesouroSelic.dataTaxa,
+    tesouroSelic: { taxaCompra: T.tesouroSelic.taxaCompra },
+    tesouroPrefixado: { taxaCompra: T.tesouroPrefixado.taxaCompra, vencimento: T.tesouroPrefixado.vencimento },
+    tesouroIpca: { taxaCompra: T.tesouroIpca.taxaCompra, vencimento: T.tesouroIpca.vencimento },
+  },
+  carac,
+  riscos: RISCOS,
+  liquidez: LIQUIDEZ,
+};
+const fontes = [FONTES.sgsCdi, FONTES.sgsPoupanca, FONTES.sgsIpca, FONTES.tesouroPrecos, FONTES.ibovespa, FONTES.ifix, FONTES.ptax, FONTES.b3TarifasTesouro, FONTES.fgcGarantia, FONTES.cvmProtecao, FONTES.portalInvestidor];
+---
+
+<Base titulo="Painel: quanto rendeu e onde colocar R$ X" descricao="Rendimento oficial de CDI, poupança, Tesouro, IPCA, Ibovespa, IFIX e dólar, e uma comparação educativa de opções de renda fixa.">
+  <CabecalhoPagina rotulo="Painel" titulo="Quanto rendeu e onde colocar R$ X" semente={17}>
+    <p>
+      Rendimentos passados com dados oficiais do Banco Central, do Tesouro Nacional e da B3, e uma comparação educativa
+      de opções de renda fixa para o seu valor e prazo. Dados até {nomeMes(ultimo)}, consultados em
+      {" "}{dataBr(painel.consultadoEm)}.
+    </p>
+  </CabecalhoPagina>
+
+  <aside class="aviso-forte" role="note">
+    <strong>Rendimento passado não garante rendimento futuro.</strong> E este painel <strong>não é recomendação</strong>:
+    recomendar investimentos a uma pessoa é atividade regulada pela CVM, feita por profissionais autorizados
+    (consultores, analistas e assessores registrados). Aqui você só compara números públicos para entender como cada
+    opção funciona.
+  </aside>
+
+  <section class="cartao bloco-painel" aria-labelledby="h-rendeu">
+    <h2 id="h-rendeu">1. Quanto rendeu cada opção</h2>
+    <fieldset class="seletor">
+      <legend class="sr-only">Período</legend>
+      {PERIODOS.map((p, i) => (
+        <label><input type="radio" name="periodo" value={p} checked={i === 2} /><span>{ROTULOS[p].split(' (')[0]}</span></label>
+      ))}
+    </fieldset>
+
+    {PERIODOS.map((p) => (
+      <figure class={`grafico grafico-${p}`} aria-labelledby={`leg-${p}`}>
+        <figcaption id={`leg-${p}`}>{ROTULOS[p]}, antes de impostos e custos</figcaption>
+        <ul class:list={['barras', { 'com-negativo': temNegativo[p] }]}>
+          {tabela.map((l, n) => {
+            const v = l.valores[p];
+            const larg = v == null ? 0 : (Math.abs(v) / escala[p]) * 100;
+            return (
+              <li class:list={[l.tipo, { negativo: (v ?? 0) < 0 }]} style={`--n:${n}`}>
+                <span class="nome">{l.nome}</span>
+                <span class="trilho"><span class="barra" style={`--w:${larg.toFixed(2)}%`}></span></span>
+                <span class="valor">{pct(v)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </figure>
+    ))}
+
+    <p class="legenda-grafico texto-suave">
+      <span class="chip renda-fixa"></span> Renda fixa <span class="chip variavel"></span> Renda variável e câmbio
+      <span class="chip inflacao"></span> Inflação. Barra à esquerda do eixo indica queda.
+    </p>
+
+    <details class="como">
+      <summary>Como cada número foi calculado</summary>
+      <ul>
+        <li><strong>CDI, poupança e IPCA</strong>: taxas mensais do Banco Central (SGS 4391, 195 e 433) acumuladas no período. Poupança pelas regras atuais, para depósitos no dia 1º.</li>
+        <li><strong>Tesouro</strong>: variação do preço de resgate (PU de venda) do título com o vencimento indicado entre o último dia útil de cada mês, segundo o Tesouro Nacional. Mostra também a oscilação do preço: no prefixado e no IPCA+ ela pode ser negativa em alguns meses, mesmo que quem leve até o vencimento receba a taxa contratada.</li>
+        <li><strong>Ibovespa e IFIX</strong>: variação do fechamento do último pregão de cada mês (B3). <strong>Dólar</strong>: PTAX de venda do último boletim do mês (Banco Central).</li>
+        <li>Valores brutos: não descontam imposto de renda, taxa de custódia nem taxas de corretoras e fundos.</li>
+      </ul>
+    </details>
+
+    <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Tabela de rendimentos">
+      <table class="tabela-painel">
+        <caption class="sr-only">Rendimento por período</caption>
+        <thead><tr><th scope="col">Opção</th>{PERIODOS.map((p) => <th scope="col">{ROTULOS[p].split(' (')[0]}</th>)}<th scope="col">Fonte</th></tr></thead>
+        <tbody>
+          {tabela.map((l) => (
+            <tr><th scope="row">{l.nome}</th>{PERIODOS.map((p) => <td>{pct(l.valores[p])}</td>)}<td>{l.fonte}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cartao bloco-painel" aria-labelledby="h-onde">
+    <h2 id="h-onde">2. Onde colocar R$ X? Compare as opções</h2>
+    <p class="texto-suave">
+      Informe o valor, o prazo e o seu perfil. A lista mostra as opções de renda fixa que cabem nesses critérios,
+      ordenadas pelo valor líquido estimado (depois do IR e da custódia), com risco, liquidez e FGC de cada uma.
+      A ordem é só um cálculo com as taxas de hoje: <strong>não é indicação de qual escolher.</strong>
+    </p>
+    <form id="cmp" class="campos" novalidate>
+      <div><label for="cmp-valor">Valor (R$)</label><input id="cmp-valor" name="valor" inputmode="decimal" value="10.000" /></div>
+      <div><label for="cmp-meses">Prazo (meses)</label><input id="cmp-meses" name="meses" type="number" min="1" max="360" value="24" /></div>
+      <div>
+        <label for="cmp-antes">Pode precisar do dinheiro antes?</label>
+        <select id="cmp-antes" name="antes"><option value="sim">Sim, talvez</option><option value="nao">Não, só no fim do prazo</option></select>
+      </div>
+      <div>
+        <label for="cmp-perfil">Seu perfil</label>
+        <select id="cmp-perfil" name="perfil">
+          {Object.entries(PERFIS).map(([id, p]) => <option value={id} selected={id === 'moderado'}>{p.nome}</option>)}
+        </select>
+      </div>
+      <div><label for="cmp-cdb">CDB de liquidez diária (% do CDI)</label><input id="cmp-cdb" name="cdb" inputmode="decimal" value="100" /></div>
+      <div><label for="cmp-lci">LCI/LCA (% do CDI)</label><input id="cmp-lci" name="lci" inputmode="decimal" value="90" /></div>
+    </form>
+    <p class="ajuda">
+      Não sabe seu perfil? Faça o <a href="/perfil">questionário de perfil</a>. Os percentuais do CDI de CDB e LCI/LCA
+      variam muito entre instituições: troque pelos valores que você encontrar.
+    </p>
+
+    <div id="cmp-resultado" aria-live="polite"></div>
+
+    <p class="ajuda">
+      Premissas: taxas de hoje mantidas durante todo o prazo (CDI de {FI.cdi.referencia} e Selic do Banco Central, IPCA
+      dos últimos 12 meses, e taxas de compra do Tesouro Direto de {dataBr(T.tesouroSelic.dataTaxa)}, do Tesouro
+      Nacional). IR pela tabela regressiva, IOF nos primeiros 30 dias e custódia da B3 de 0,20% ao ano no Tesouro
+      (isenta até R$ 10 mil no Tesouro Selic). Não inclui taxas de corretora. O resultado real vai ser diferente.
+    </p>
+  </section>
+
+  <aside class="aviso-forte" role="note">
+    <strong>Isto não é recomendação de investimento.</strong> O HowToInvest não analisa a sua situação completa nem
+    indica produto, emissor ou instituição. Antes de investir, confira o produto nas fontes oficiais e, se quiser uma
+    orientação personalizada, procure um profissional registrado na CVM.
+  </aside>
+
+  <Fontes fontes={fontes} />
+
+  <script type="application/json" id="dados-comparacao" set:html={JSON.stringify(dadosComparacao)} />
+</Base>
+
+<script>
+  import { compararOpcoes, mostrarRendaVariavel, type EntradaComparacao } from '@/lib/painel';
+  import { formatarMoeda, lerNumero } from '@/lib/formatar';
+  import type { Perfil } from '@/lib/taxonomia';
+
+  const dados = JSON.parse(document.getElementById('dados-comparacao')!.textContent!);
+  const form = document.getElementById('cmp') as HTMLFormElement;
+  const saida = document.getElementById('cmp-resultado')!;
+  const pct = (v: number) => `${(v * 100).toFixed(2).replace('.', ',')}%`;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const LIMITE_FGC = 250_000;
+
+  function fgcTexto(id: string, valor: number) {
+    if (!dados.carac[id].fgc) return id.startsWith('tesouro') ? 'Não tem. O título é garantido pelo Tesouro Nacional.' : 'Não tem.';
+    const base = 'Sim, até R$ 250 mil por CPF e instituição ou conglomerado.';
+    return valor > LIMITE_FGC ? `${base} <strong>Seu valor passa do limite</strong> se ficar tudo na mesma instituição.` : base;
+  }
+
+  function atualizar() {
+    const f = new FormData(form);
+    const e: EntradaComparacao = {
+      valor: lerNumero(String(f.get('valor'))),
+      meses: Math.round(Number(f.get('meses'))),
+      precisaAntes: f.get('antes') === 'sim',
+      perfil: f.get('perfil') as Perfil,
+      cdbPercentual: lerNumero(String(f.get('cdb'))),
+      lciPercentual: lerNumero(String(f.get('lci'))),
+    };
+    if (!(e.valor > 0) || !(e.meses >= 1) || !(e.cdbPercentual > 0) || !(e.lciPercentual > 0)) {
+      saida.innerHTML = '<p class="ajuda">Preencha valor, prazo e percentuais com números maiores que zero.</p>';
+      return;
+    }
+    const r = compararOpcoes(e, dados.mercado, dados.carac);
+    const cartoes = r.opcoes
+      .map((o) => {
+        const c = dados.carac[o.id];
+        return `<li class="opcao">
+          <div class="opcao-topo"><h3>${esc(o.nome)}</h3><span class="valor-final">${formatarMoeda(o.valorLiquido)}</span></div>
+          <p class="opcao-rend">Rendimento líquido estimado: <strong>${formatarMoeda(o.rendimentoLiquido)}</strong>
+            (taxa bruta de ${pct(o.taxaBrutaAnual)} ao ano; IR e IOF ${formatarMoeda(o.impostos)}${o.custodia > 0 ? `; custódia ${formatarMoeda(o.custodia)}` : ''})</p>
+          <dl class="opcao-dados">
+            <div><dt>Risco</dt><dd>${dados.riscos[c.risco].curto}</dd></div>
+            <div><dt>Liquidez</dt><dd>${dados.liquidez[c.liquidez].nome}: ${esc(c.liquidezDetalhe)}</dd></div>
+            <div><dt>FGC</dt><dd>${fgcTexto(o.id, e.valor)}</dd></div>
+          </dl>
+          <p class="opcao-obs">${esc(o.observacao)} <a href="/investimentos/${o.id}">Como funciona</a></p>
+        </li>`;
+      })
+      .join('');
+    const nomes: Record<string, string> = { 'lci-lca': 'LCI/LCA', 'tesouro-prefixado': 'Tesouro Prefixado', 'tesouro-ipca': 'Tesouro IPCA+', cdb: 'CDB', poupanca: 'Poupança', 'tesouro-selic': 'Tesouro Selic' };
+    const fora = r.excluidas.map((x) => `<li><strong>${nomes[x.id]}</strong>: ${esc(x.motivo)}</li>`).join('');
+    const rv = mostrarRendaVariavel(e)
+      ? `<p class="ajuda"><strong>E a renda variável?</strong> Ações, ETFs e fundos imobiliários podem fazer sentido em prazos longos para quem aceita oscilação, mas não têm rendimento previsível, por isso não entram na estimativa. Veja <a href="/investimentos/acoes">ações</a>, <a href="/investimentos/etfs">ETFs</a> e <a href="/investimentos/fiis">FIIs</a>.</p>`
+      : '';
+    saida.innerHTML = `
+      <h3 class="sr-only">Resultado da comparação</h3>
+      <p class="resumo-cmp">${r.opcoes.length} opç${r.opcoes.length === 1 ? 'ão cabe' : 'ões cabem'} nos critérios, para ${formatarMoeda(e.valor)} em ${e.meses} ${e.meses === 1 ? 'mês' : 'meses'}. Valores finais estimados, já descontados IR e custódia:</p>
+      <ol class="opcoes">${cartoes}</ol>
+      ${fora ? `<details class="como"><summary>Fora da lista (${r.excluidas.length})</summary><ul>${fora}</ul></details>` : ''}
+      ${rv}`;
+  }
+  form.addEventListener('input', atualizar);
+  form.addEventListener('change', atualizar);
+  atualizar();
+</script>
+
+<style>
+  .aviso-forte {
+    margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: var(--raio-p);
+    background: var(--cor-fundo-alt, var(--cor-fundo)); border: 2px solid var(--cor-texto); border-left-width: 8px;
+  }
+  .bloco-painel { margin-block: 1.5rem; }
+  .seletor { border: 0; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .seletor label { cursor: pointer; }
+  .seletor input { position: absolute; opacity: 0; }
+  .seletor span { display: inline-block; padding: 0.45rem 0.95rem; border-radius: 999px; border: 1px solid var(--cor-borda); font-weight: 600; }
+  .seletor input:checked + span { background: var(--oliva); color: var(--lima); border-color: var(--oliva); }
+  .seletor input:focus-visible + span { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
+
+  .grafico { margin: 0; display: none; }
+  .bloco-painel:has(input[value='mes']:checked) .grafico-mes,
+  .bloco-painel:has(input[value='ano']:checked) .grafico-ano,
+  .bloco-painel:has(input[value='doze']:checked) .grafico-doze { display: block; }
+  .grafico figcaption { font-size: 0.9rem; color: var(--cor-texto-suave); margin-bottom: 0.75rem; }
+  .barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+  .barras li { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr 5.2rem; align-items: center; gap: 0.75rem; }
+  .nome { font-weight: 600; font-size: 0.95rem; }
+  .valor { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .trilho { position: relative; height: 1.15rem; }
+  .barra { position: absolute; top: 0; bottom: 0; left: 0; width: var(--w); border-radius: 0 4px 4px 0; background: var(--cor-barra); }
+  .com-negativo .trilho { --zero: 30%; }
+  .com-negativo .trilho::before { content: ''; position: absolute; left: var(--zero); top: -0.3rem; bottom: -0.3rem; width: 1px; background: var(--cor-texto-suave); }
+  .com-negativo .barra { left: var(--zero); width: calc(var(--w) * 0.7); }
+  .com-negativo .negativo .barra { left: auto; right: calc(100% - var(--zero)); width: calc(var(--w) * 0.3); border-radius: 4px 0 0 4px; }
+  .renda-fixa { --cor-barra: var(--lima-escuro); }
+  .variavel { --cor-barra: #b0a24a; }
+  .inflacao { --cor-barra: #c2502e; }
+  .negativo .valor { color: #c2502e; }
+  @media (prefers-color-scheme: dark) {
+    .renda-fixa { --cor-barra: var(--lima); }
+    .negativo .valor { color: #ff8a65; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .barra { transform-origin: left; animation: crescer 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .negativo .barra { transform-origin: right; }
+    .barras .barra { animation-delay: calc(var(--n, 0) * 40ms); }
+  }
+  @keyframes crescer { from { transform: scaleX(0); } }
+  .legenda-grafico { font-size: 0.85rem; margin-top: 1rem; }
+  .chip { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 3px; background: var(--cor-barra); vertical-align: -1px; margin-left: 0.4rem; }
+  .como { margin-block: 1rem; }
+  .como summary { cursor: pointer; font-weight: 600; }
+  .tabela-painel { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .tabela-painel th, .tabela-painel td { padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--cor-borda); text-align: right; white-space: nowrap; }
+  .tabela-painel th:first-child, .tabela-painel td:last-child { text-align: left; }
+
+  @media (max-width: 34rem) {
+    .barras li { grid-template-columns: 1fr 4.6rem; row-gap: 0.25rem; }
+    .trilho { grid-column: 1 / -1; grid-row: 2; }
+  }
+
+  #cmp-resultado :global(.opcoes) { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.9rem; counter-reset: op; }
+  #cmp-resultado :global(.opcao) { border: 1px solid var(--cor-borda); border-radius: var(--raio-p); padding: 1rem 1.15rem; background: var(--cor-fundo); counter-increment: op; }
+  #cmp-resultado :global(.opcao-topo) { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  #cmp-resultado :global(.opcao-topo h3) { margin: 0; font-size: 1.1rem; }
+  #cmp-resultado :global(.valor-final) { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #cmp-resultado :global(.opcao-rend), #cmp-resultado :global(.opcao-obs) { margin: 0.4rem 0; font-size: 0.92rem; }
+  #cmp-resultado :global(.opcao-obs) { color: var(--cor-texto-suave); }
+  #cmp-resultado :global(.opcao-dados) { display: grid; gap: 0.4rem 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); margin: 0.6rem 0; font-size: 0.9rem; }
+  #cmp-resultado :global(.opcao-dados dt) { font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--cor-texto-suave); }
+  #cmp-resultado :global(.opcao-dados dd) { margin: 0; }
+</style>
