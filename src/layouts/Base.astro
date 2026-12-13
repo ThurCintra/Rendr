@@ -43,24 +43,7 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
     </main>
     <Rodape />
     <script>
-      // Revela seções marcadas com .revelar ao entrarem na tela.
-      const alvos = document.querySelectorAll('.revelar');
-      if ('IntersectionObserver' in window && alvos.length) {
-        const obs = new IntersectionObserver(
-          (entradas) => {
-            for (const e of entradas) {
-              if (e.isIntersecting) {
-                e.target.classList.add('visivel');
-                obs.unobserve(e.target);
-              }
-            }
-          },
-          { rootMargin: '0px 0px -10% 0px' },
-        );
-        alvos.forEach((a) => obs.observe(a));
-      } else {
-        alvos.forEach((a) => a.classList.add('visivel'));
-      }
+      import '@/scripts/animacoes';
     </script>
   </body>
 </html>

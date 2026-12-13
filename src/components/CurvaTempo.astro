@@ -1,0 +1,54 @@
+---
+/**
+ * Curva de juros compostos que se desenha com a rolagem. Os números são calculados no build com os
+ * indicadores oficiais (CDI e IPCA de src/data/indicadores.ts), em dinheiro de hoje e antes de impostos.
+ */
+import { FONTES_INDICADORES as FI } from '@/data/indicadores';
+import { jurosCompostos, taxaReal } from '@/lib/simulador';
+import { formatarMoeda, formatarPercentual } from '@/lib/formatar';
+
+const APORTE = 500;
+const ANOS = 30;
+const real = taxaReal(FI.cdi.valor, FI.ipca.valor);
+const serie = jurosCompostos({ aporteInicial: 0, aporteMensal: APORTE, taxaAnual: real, meses: ANOS * 12 });
+const anuais = serie.filter((_, i) => i % 12 === 0);
+const fim = serie.at(-1)!;
+
+const L = 800, A = 360, m = { e: 16, d: 16, t: 24, b: 40 };
+const max = fim.saldo * 1.05;
+const x = (i: number) => m.e + (i / (anuais.length - 1)) * (L - m.e - m.d);
+const y = (v: number) => A - m.b - (v / max) * (A - m.t - m.b);
+const caminho = (k: 'saldo' | 'investido') => anuais.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' ');
+const marcas = [0, 10, 20, 30];
+---
+
+<figure class="curva">
+  <svg viewBox={`0 0 ${L} ${A}`} role="img" aria-labelledby="curva-desc">
+    <path d={caminho('investido')} class="investido" />
+    <path d={caminho('saldo')} class="saldo" data-desenhar />
+    {marcas.map((a) => <text x={x(a)} y={A - 12} text-anchor={a === 0 ? 'start' : a === ANOS ? 'end' : 'middle'}>{a} anos</text>)}
+  </svg>
+  <figcaption id="curva-desc">
+    <span class="legenda saldo"></span> Saldo: <strong>{formatarMoeda(fim.saldo)}</strong> &nbsp;
+    <span class="legenda investido"></span> Você depositou: <strong>{formatarMoeda(fim.investido)}</strong>
+    <span class="nota">
+      {formatarMoeda(APORTE)} por mês durante {ANOS} anos, rendendo {formatarPercentual(real)} ao ano acima da inflação
+      (CDI de {FI.cdi.referencia} e IPCA de {FI.ipca.referencia.replace(' (IBGE)', '')}, Banco Central). Valores de hoje,
+      antes de impostos. É uma simulação: o futuro pode ser diferente.
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .curva { margin: 0; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .investido { fill: none; stroke: var(--oliva-suave); stroke-width: 2; stroke-dasharray: 6 6; vector-effect: non-scaling-stroke; }
+  .saldo { fill: none; stroke: var(--lima); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  text { fill: var(--oliva-suave); font-size: 14px; font-family: var(--fonte-mono); }
+  figcaption { color: var(--oliva-texto); margin-top: 1rem; }
+  figcaption strong { color: var(--lima); font-variant-numeric: tabular-nums; }
+  .legenda { display: inline-block; width: 1.4rem; height: 4px; vertical-align: middle; border-radius: 2px; }
+  .legenda.saldo { background: var(--lima); }
+  .legenda.investido { background: var(--oliva-suave); }
+  .nota { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--oliva-suave); }
+</style>

@@ -7,9 +7,9 @@ const { rotulo, titulo, semente = 2 } = Astro.props;
 
 <header class="secao-escura cabecalho-pagina">
   <Topografia semente={semente} cor="#3d4331" />
-  {rotulo && <p class="rotulo">{rotulo}</p>}
-  <h1>{titulo}</h1>
-  <div class="intro"><slot /></div>
+  {rotulo && <p class="rotulo entrar" style="--atraso: 0ms">{rotulo}</p>}
+  <h1 class="titulo-anima"><span class="linha"><span>{titulo}</span></span></h1>
+  <div class="intro entrar" style="--atraso: 350ms"><slot /></div>
 </header>
 
 <style>

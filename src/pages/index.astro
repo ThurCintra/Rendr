@@ -2,6 +2,7 @@
 import Base from '@/layouts/Base.astro';
 import CartaoInvestimento from '@/components/CartaoInvestimento.astro';
 import Topografia from '@/components/Topografia.astro';
+import CurvaTempo from '@/components/CurvaTempo.astro';
 import SeloNivel from '@/components/SeloNivel.astro';
 import { investimentosOrdenados, guiasOrdenados } from '@/lib/conteudo';
 import { CATEGORIAS } from '@/lib/taxonomia';
@@ -18,9 +19,13 @@ const contagem = Object.fromEntries(
 );
 const pct = (v: number) => `${(v * 100).toFixed(2).replace('.', ',')}%`;
 const indicadores = [
-  { nome: 'Meta Selic', valor: pct(FI.selicMeta.valor), ref: FI.selicMeta.referencia },
-  { nome: 'CDI', valor: pct(FI.cdi.valor), ref: `em ${FI.cdi.referencia}` },
-  { nome: 'IPCA', valor: pct(FI.ipca.valor), ref: FI.ipca.referencia.replace(' (IBGE)', '') },
+  { nome: 'Meta Selic', valor: FI.selicMeta.valor, ref: FI.selicMeta.referencia },
+  { nome: 'CDI', valor: FI.cdi.valor, ref: `em ${FI.cdi.referencia}` },
+  { nome: 'IPCA', valor: FI.ipca.valor, ref: FI.ipca.referencia.replace(' (IBGE)', '') },
+];
+const deslizantes = [
+  ['Juros compostos', 'Paciência', 'Reserva', 'Diversificação', 'Juros compostos', 'Paciência'],
+  ['Risco', 'Liquidez', 'Imposto', 'Prazo', 'Risco', 'Liquidez'],
 ];
 const destaquesFerramentas = ['/ferramentas/golpe', '/ferramentas/reserva-de-emergencia', '/ferramentas/fgc', '/ferramentas/quanto-valeria', '/ferramentas/carteira-ficticia', '/assistente'];
 const faixa = ['Planejar', 'Entender', 'Escolher', 'Acompanhar', 'Sem recomendação', 'Fontes oficiais', 'Grátis'];
@@ -29,22 +34,27 @@ const faixa = ['Planejar', 'Entender', 'Escolher', 'Acompanhar', 'Sem recomenda�
 <Base titulo="Início" larguraTotal>
   <section class="hero">
     <Topografia semente={1} cor="#3d4331" />
+    <canvas class="particulas" data-particulas aria-hidden="true"></canvas>
     <div class="container hero-conteudo">
-      <p class="rotulo">Educação financeira · Brasil</p>
-      <h1>
-        Aprenda a <span class="marca-lima">investir</span> <br />sem complicação.
+      <p class="rotulo entrar" style="--atraso: 0ms">Educação financeira · Brasil</p>
+      <h1 class="titulo-anima">
+        <span class="linha" style="--l: 0"><span>Aprenda a <span class="marca-lima">investir</span></span></span>
+        <span class="linha" style="--l: 1"><span>sem complicação.</span></span>
       </h1>
-      <p class="lead">
+      <p class="lead entrar" style="--atraso: 450ms">
         Como funciona cada investimento, quanto risco ele tem, quanto de imposto você paga e se combina com o seu
         objetivo — com dados oficiais e sem indicar produto nenhum.
       </p>
-      <div class="acoes">
+      <div class="acoes entrar" style="--atraso: 600ms">
         <a class="botao" href="/comecar">Comece aqui <span aria-hidden="true">→</span></a>
         <a class="botao secundario claro" href="/ferramentas">Ver ferramentas</a>
       </div>
-      <dl class="indicadores" aria-label="Indicadores oficiais">
+      <dl class="indicadores entrar" style="--atraso: 750ms" aria-label="Indicadores oficiais">
         {indicadores.map((i) => (
-          <div><dt>{i.nome}</dt><dd><strong>{i.valor}</strong><span>{i.ref}</span></dd></div>
+          <div>
+            <dt>{i.nome}</dt>
+            <dd><strong data-contar data-valor={(i.valor * 100).toFixed(2)} data-casas="2" data-sufixo="%">{pct(i.valor)}</strong><span>{i.ref}</span></dd>
+          </div>
         ))}
       </dl>
       <p class="fonte-ind">Fonte: Banco Central do Brasil (SGS). <a href="/simuladores#fontes-titulo">Ver detalhes</a></p>
@@ -57,13 +67,31 @@ const faixa = ['Planejar', 'Entender', 'Escolher', 'Acompanhar', 'Sem recomenda�
     </div>
   </div>
 
+  <section class="frase container" aria-label="Princípio do site">
+    <p data-acender>
+      Investir bem não é adivinhar o mercado. É gastar menos do que ganha, ter uma <span class="destaque">reserva</span>,
+      entender o <span class="destaque">risco</span> e deixar o <span class="destaque">tempo</span> trabalhar.
+    </p>
+  </section>
+
+  <div class="deslizantes" aria-hidden="true">
+    {deslizantes.map((linha, i) => (
+      <p data-deslizar={i % 2 ? '-1' : '1'} class:list={{ contorno: i % 2 }}>{linha.map((t) => <span>{t}</span>)}</p>
+    ))}
+  </div>
+
   <div class="container">
-    <section class="bloco revelar" aria-labelledby="h-trilha">
+    <section class="bloco" aria-labelledby="h-trilha">
       <div class="titulo-bloco">
         <p class="rotulo">Trilha</p>
-        <h2 id="h-trilha">Por onde começar</h2>
+        <h2 id="h-trilha" class="com-rabisco">
+          Por onde começar
+          <svg class="rabisco" viewBox="0 0 320 40" aria-hidden="true" preserveAspectRatio="none">
+            <path data-desenhar d="M4 28 C 60 8, 110 36, 160 20 S 260 6, 316 22" />
+          </svg>
+        </h2>
       </div>
-      <ol class="etapas">
+      <ol class="etapas revelar-grupo">
         {Object.entries(ETAPAS).map(([id, e]) => (
           <li>
             <a class="cartao etapa" href={`/comecar#${id}`}>
@@ -81,7 +109,7 @@ const faixa = ['Planejar', 'Entender', 'Escolher', 'Acompanhar', 'Sem recomenda�
         <p class="rotulo">{FERRAMENTAS.length + 1} ferramentas</p>
         <h2 id="h-ferramentas">Calcule antes de decidir</h2>
       </div>
-      <div class="grade ferramentas">
+      <div class="grade ferramentas revelar-grupo">
         {destaquesFerramentas.map((href) => {
           const f = FERRAMENTAS.find((x) => x.href === href);
           const nome = f?.nome ?? 'Assistente';
@@ -99,13 +127,22 @@ const faixa = ['Planejar', 'Entender', 'Escolher', 'Acompanhar', 'Sem recomenda�
     </section>
   </div>
 
+  <section class="secao-escura container bloco revelar" aria-labelledby="h-tempo">
+    <Topografia semente={5} cor="#3d4331" />
+    <div class="titulo-bloco">
+      <p class="rotulo">Juros compostos</p>
+      <h2 id="h-tempo">O tempo é o ingrediente principal</h2>
+    </div>
+    <CurvaTempo />
+  </section>
+
   <section class="secao-escura container bloco revelar" aria-labelledby="h-invest">
     <Topografia semente={2} cor="#3d4331" />
     <div class="titulo-bloco">
       <p class="rotulo">{investimentos.length} investimentos explicados</p>
       <h2 id="h-invest">Os mais procurados</h2>
     </div>
-    <div class="grade">
+    <div class="grade revelar-grupo">
       {destaques.map((i) => <CartaoInvestimento investimento={i} />)}
     </div>
     <p class="mais"><a href="/investimentos">Ver todos os {investimentos.length} investimentos →</a></p>
@@ -117,7 +154,7 @@ const faixa = ['Planejar', 'Entender', 'Escolher', 'Acompanhar', 'Sem recomenda�
         <p class="rotulo">Categorias</p>
         <h2 id="h-tipos">Tipos de investimento</h2>
       </div>
-      <ul class="categorias">
+      <ul class="categorias revelar-grupo">
         {Object.entries(CATEGORIAS).map(([id, c]) => (
           <li>
             <a href={`/investimentos?categoria=${id}`}>
@@ -135,7 +172,7 @@ const faixa = ['Planejar', 'Entender', 'Escolher', 'Acompanhar', 'Sem recomenda�
         <p class="rotulo">Guias com teste no fim</p>
         <h2 id="h-guias">Aprenda no seu ritmo</h2>
       </div>
-      <div class="grade">
+      <div class="grade revelar-grupo">
         {guias.map((g) => (
           <a class="cartao guia" href={`/guias/${g.id}`}>
             <SeloNivel nivel={g.data.nivel} />
@@ -158,6 +195,25 @@ const faixa = ['Planejar', 'Entender', 'Escolher', 'Acompanhar', 'Sem recomenda�
     padding-block: clamp(3rem, 9vw, 7rem) clamp(2.5rem, 6vw, 4.5rem);
   }
   .hero .rotulo { color: var(--lima); }
+  .hero-conteudo { position: relative; }
+  .particulas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+  .particulas:global(.ativo) { opacity: 1; }
+
+  .frase { padding-block: clamp(4rem, 12vw, 9rem) 2rem; }
+  .frase p {
+    margin: 0; max-width: 22ch; font-family: var(--fonte-titulo); text-transform: uppercase;
+    font-size: clamp(2.2rem, 6.5vw, 5.5rem); line-height: 1.02; letter-spacing: 0.005em;
+  }
+  .deslizantes { overflow: hidden; padding-block: 1rem 2rem; }
+  .deslizantes p {
+    margin: 0; white-space: nowrap; font-family: var(--fonte-titulo); text-transform: uppercase;
+    font-size: clamp(3rem, 11vw, 9rem); line-height: 1; will-change: transform; display: flex; gap: 0.35em; margin-left: -25vw !important;
+  }
+  .deslizantes p span::after { content: '·'; margin-left: 0.35em; color: var(--lima-escuro); }
+  .deslizantes .contorno { color: transparent; -webkit-text-stroke: 1.5px var(--cor-texto); }
+  .com-rabisco { position: relative; display: inline-block; }
+  .rabisco { position: absolute; left: -2%; bottom: -0.35em; width: 104%; height: 0.5em; overflow: visible; }
+  .rabisco path { fill: none; stroke: var(--lima-escuro); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
   .hero h1 { font-size: clamp(2.6rem, 11vw, 8.5rem); line-height: 1.02; margin: 0.75rem 0 1.5rem; }
   .hero .lead { color: var(--oliva-texto); opacity: 0.9; }
   .acoes { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 2rem; }
@@ -174,6 +230,7 @@ const faixa = ['Planejar', 'Entender', 'Escolher', 'Acompanhar', 'Sem recomenda�
 
   .bloco { margin-block: clamp(3rem, 8vw, 6rem); }
   .titulo-bloco { margin-bottom: 1.75rem; }
+  .titulo-bloco .rotulo { display: block; }
   .titulo-bloco h2 { margin: 0.25rem 0 0; font-size: clamp(2.2rem, 6vw, 4.5rem); }
   .secao-escura .titulo-bloco .rotulo { color: var(--lima); }
   .secao-escura :global(.cartao) { background: var(--oliva-2); }

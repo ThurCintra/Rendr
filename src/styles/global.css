@@ -242,10 +242,59 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visib
 .faixa span::after { content: '✦'; margin-left: 2.5rem; color: var(--oliva-suave); font-size: 0.6em; vertical-align: middle; }
 @keyframes faixa { to { transform: translateX(-50%); } }
 
-/* Entrada suave ao rolar (só com JS e sem preferência por menos movimento) */
+/* ---------- Animações ----------
+ * Tudo que se mexe fica dentro de "no-preference": quem pede menos movimento vê o estado final.
+ * Só transform e opacity são animados (não força o navegador a recalcular o layout).
+ */
+.cartao { position: relative; isolation: isolate; }
+.palavra { transition: opacity 120ms linear; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .js .revelar { opacity: 0; transform: translateY(18px); transition: opacity 600ms ease, transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  /* entrada ao aparecer na tela */
+  .js .revelar { opacity: 0; transform: translateY(28px); transition: opacity 700ms ease, transform 900ms cubic-bezier(0.16, 1, 0.3, 1); }
   .js .revelar.visivel { opacity: 1; transform: none; }
+  .js .revelar-grupo > * { opacity: 0; transform: translateY(32px) scale(0.98); transition: opacity 600ms ease, transform 800ms cubic-bezier(0.16, 1, 0.3, 1); transition-delay: calc(var(--i, 0) * 70ms); }
+  .js .revelar-grupo.visivel > * { opacity: 1; transform: none; }
+
+  /* títulos que sobem de dentro de uma máscara, linha por linha */
+  .js .titulo-anima .linha { display: block; overflow: hidden; padding-block: 0.14em 0.08em; margin-block: -0.14em -0.08em; }
+  .js .titulo-anima .linha > span { display: inline-block; transform: translateY(105%); animation: subir 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: calc(var(--l, 0) * 110ms + 80ms); }
+  .js .entrar { opacity: 0; transform: translateY(16px); animation: aparecer 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: var(--atraso, 400ms); }
+
+  /* palavras que acendem com a rolagem */
+  .js .acender-pronto .palavra { opacity: calc(0.16 + var(--luz, 0) * 0.84); }
+  .js .acender-pronto .destaque .palavra { background-size: calc(var(--luz, 0) * 100%) 100%; }
+
+  /* brilho que segue o cursor nos cartões */
+  .cartao::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(214 255 58 / 0.22), transparent 45%);
+    opacity: 0; transition: opacity 300ms ease;
+  }
+  .cartao:hover::before { opacity: 1; }
+
+  /* linhas topográficas respirando devagar */
+  .topografia { animation: deriva 26s ease-in-out infinite alternate; transform-origin: 40% 50%; }
+
+  /* seta dos botões */
+  .botao [aria-hidden='true'] { display: inline-block; transition: transform var(--transicao); }
+  .botao:hover [aria-hidden='true'] { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faixa-trilho { animation: none; }
+}
+@keyframes subir { to { transform: none; } }
+@keyframes aparecer { to { opacity: 1; transform: none; } }
+@keyframes deriva { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.08) translate3d(-2%, 1.5%, 0); } }
+
+/* palavras destacadas na frase que acende (marca-texto lima que "pinta" da esquerda para a direita) */
+.destaque .palavra, .destaque:not(.acender-pronto *) {
+  background-image: linear-gradient(var(--lima), var(--lima));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  color: #15170f;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 /* Sinais (verde/amarelo/vermelho) */
